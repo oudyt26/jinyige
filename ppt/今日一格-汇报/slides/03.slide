@@ -1,0 +1,32 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>选题背景：一个真实的空窗期</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '44px 60px 20px 60px' }}>
+    <Text style={{ fontSize: 25, color: '#1A2230', lineHeight: 1.8, marginBottom: 30 }}>
+      考完试、交完作业、社团告一段落——明明有一整个下午的自由，却在刷短视频里不知不觉耗掉。事后回想，这一周好像什么都没发生。我们总说"没时间"，其实是有时间却不知道拿它做什么。
+    </Text>
+    <Box style={{ flexDirection: 'row', gap: 24, height: 236 }}>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 14 }}>问题一 · 选择成本高</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.6 }}>闲下来时，想做点什么却不知道做什么，列举成本太高，最后交给算法。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 14 }}>问题二 · 信息茧房</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.6 }}>推荐算法不断投喂相似内容，一天被重复三百多次，视野反而变窄。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+        <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 14 }}>问题三 · 门槛缺失</Text>
+        <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.6 }}>网上建议要么太宏大，要么只是一句话，缺少能立刻动手的具体步骤。</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 92, background: '#1E4FA8', borderRadius: 10, marginTop: 30, padding: '14px 24px', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 24, color: '#FFFFFF', fontWeight: 'bold', lineHeight: 1.5 }}>产品哲学：你是在一天重复 365 天，还是过了真正的 365 天？</Text>
+      <Text style={{ fontSize: 17, color: '#D6E4F7', marginTop: 4 }}>本项目不追求精准推荐，刻意用"低精度、高多样性"的随机，做破除信息茧房的一个出口。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 选题背景</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>03</Text>
+  </Box>
+</Slide>

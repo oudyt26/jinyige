@@ -1,0 +1,31 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>门槛性自检：为什么必须用 AI</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '44px 60px 20px 60px' }}>
+    <Box style={{ flexDirection: 'row', gap: 24, height: 286 }}>
+      <Box style={{ flex: 1, background: '#FBF1F3', border: '1px solid #E0D6D9', borderRadius: 10, padding: 26 }}>
+        <Text style={{ fontSize: 28, color: '#A31F34', fontWeight: 'bold', marginBottom: 18 }}>不借助 AI · 做不了</Text>
+        <Text style={{ fontSize: 21, color: '#4A5568', lineHeight: 1.8 }}>
+          不会前端开发，写不出可交互网页；无法手工构建数百条结构化、带标签的探索点；也做不出本地存储、标签统计与个人画像。
+        </Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', border: '1px solid #D6DCE5', borderRadius: 10, padding: 26 }}>
+        <Text style={{ fontSize: 28, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 18 }}>借助智能体 · 可以完成</Text>
+        <Text style={{ fontSize: 21, color: '#4A5568', lineHeight: 1.8 }}>
+          它能生成可运行网页代码，也能批量产出结构化内容；我只需定义产品逻辑、内容标准与验收方式，负责把关而不是敲代码。
+        </Text>
+      </Box>
+    </Box>
+    <Box style={{ marginTop: 30, height: 176, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+      <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 12 }}>GitHub 调研佐证</Text>
+      <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.7 }}>
+        检索「random activity generator」「bored api activity」发现同类项目 star 多为个位数，普遍依赖外部 API、只有一句英文活动名、无中文内容与标签体系——这既验证了交互范式成立，也说明本项目的差异化空间。
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 选题理由</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>04</Text>
+  </Box>
+</Slide>

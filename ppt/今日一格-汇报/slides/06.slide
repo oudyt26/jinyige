@@ -1,0 +1,38 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>内容数据：218 条结构化探索点</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '28px 60px 14px 60px' }}>
+    <Box style={{ flexDirection: 'row', gap: 24, height: 140, marginBottom: 20 }}>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 56, color: '#1E4FA8', fontWeight: 'bold' }}>218</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568' }}>条探索点</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 56, color: '#1E4FA8', fontWeight: 'bold' }}>43</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568' }}>个类目</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 20, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 56, color: '#1E4FA8', fontWeight: 'bold' }}>54</Text>
+        <Text style={{ fontSize: 19, color: '#4A5568' }}>个受控标签</Text>
+      </Box>
+    </Box>
+    <Box style={{ height: 306, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 18 }}>
+      <Text style={{ fontSize: 23, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 10 }}>每条含 8 个字段，杜绝"正确的空话"</Text>
+      <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.7 }}>
+        id · 标题 · 摘要（≤40 字）· 类目 · 标签（3~6 个）· 详细内容（100~300 字）· 行动入口 · 耗时 · 门槛
+        <br />
+        例："跟着视频跳十分钟操"——不是"去运动"，而是找入门视频、铺垫子、跟着做完、注意呼吸。
+      </Text>
+      <Box style={{ marginTop: 12, height: 88, background: '#F7F9FC', borderRadius: 8, padding: 14 }}>
+        <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.55 }}>
+          标签受控：统一用"绘画"不用"画画"；"做饭"归一为"烹饪"。build_json.py 做别名归一化，画像才不失真。
+        </Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 数据集</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>06</Text>
+  </Box>
+</Slide>

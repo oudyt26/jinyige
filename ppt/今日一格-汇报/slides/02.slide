@@ -1,0 +1,26 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 96, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 36, color: '#FFFFFF', fontWeight: 'bold', letterSpacing: 2 }}>目录</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '48px 70px 30px 70px', justifyContent: 'space-between' }}>
+    {[
+      ['01', '选题背景与产品哲学', '为什么做「今日一格」'],
+      ['02', '功能架构与核心交互', '点一点、五窗口、详情与画像'],
+      ['03', '内容数据与设计多样性', '218 条探索点与去重窗口'],
+      ['04', 'AI 协作实现过程', '五轮迭代与一次纠错'],
+      ['05', '测试验证与总结', '边界、移动端、反思'],
+    ].map((it, idx) => (
+      <Box key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 26, height: 92, borderBottom: '1px solid #D6DCE5' }}>
+        <Text style={{ fontSize: 50, color: '#1E4FA8', fontWeight: 'bold', width: 90 }}>{it[0]}</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 27, color: '#1A2230', fontWeight: 'bold', marginBottom: 4 }}>{it[1]}</Text>
+          <Text style={{ fontSize: 18, color: '#4A5568' }}>{it[2]}</Text>
+        </Box>
+      </Box>
+    ))}
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 综合设计报告</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>02</Text>
+  </Box>
+</Slide>

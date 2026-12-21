@@ -1,0 +1,32 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>主题系统：按审美切换 UI</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '34px 60px 16px 60px' }}>
+    <Box style={{ flexDirection: 'row', gap: 18, height: 230 }}>
+      {[
+        ['暖纸', '米白 + 赭石', '#B4623F', '#F7F3EC'],
+        ['墨夜', '深灰 + 暖橘', '#D98A63', '#1C1B19'],
+        ['青瓷', '淡青 + 竹绿', '#4F7A62', '#EEF2EE'],
+        ['霞光', '暖粉 + 玫瑰', '#B9616C', '#FAF1EF'],
+        ['靛蓝', '冷白 + 藏蓝', '#3F628C', '#EEF1F6'],
+      ].map((t, i) => (
+        <Box key={i} style={{ flex: 1, borderRadius: 10, padding: 16, background: t[3], border: '1px solid #D6DCE5', justifyContent: 'space-between' }}>
+          <Box style={{ height: 70, background: t[3], borderRadius: 8, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 10 }}>
+            <Box style={{ width: 54, height: 8, background: t[2], borderRadius: 4 }} />
+          </Box>
+          <Text style={{ fontSize: 21, color: '#1A2230', fontWeight: 'bold' }}>{t[0]}</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568' }}>{t[1]}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ marginTop: 28, height: 150, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+      <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 12 }}>实现方式</Text>
+      <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.7 }}>5 套主题全部用 CSS 变量，切换只改 body[data-theme]；选择写入 localStorage，刷新后保持。顶栏 ◐ 按钮弹出选择器，实时切换。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 主题系统</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>09</Text>
+  </Box>
+</Slide>

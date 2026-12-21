@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日一格 · 今天做点什么</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 顶部：像一张便签抬头，而不是普通标题栏 ============ -->
+  <header class="topbar">
+    <div class="brand" onclick="go('explore')" role="button" tabindex="0">
+      <span class="brand-mark">格</span>
+      <span class="brand-copy">
+        <span class="brand-text">今日一格</span>
+        <span class="brand-sub">A LITTLE CARD · TODAY</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <span id="today-date" class="today-date"></span>
+      <button id="theme-toggle" class="icon-btn" title="切换主题" aria-label="切换主题"><span>◐</span></button>
+    </div>
+  </header>
+
+  <!-- ============ 探索页 ============ -->
+  <main id="page-explore" class="page">
+    <section class="hero">
+      <div class="hero-stamp"><span id="hero-index">NO. 001</span><i></i><span>今日一格</span></div>
+      <p class="hero-kicker">一张卡 · 一件小事 · 一个不重复的今天</p>
+      <h1 class="hero-title">今天，<em>做点什么</em>？</h1>
+      <p class="hero-philosophy">你是在一天重复 365 天，<br>还是过了真正的 365 天？</p>
+    </section>
+
+    <section class="channel-section">
+      <div class="channel-line">
+        <div id="channel-list" class="channel-list" aria-label="探索频道"></div>
+      </div>
+      <div class="channel-foot">
+        <span id="channel-count" class="channel-count"></span>
+        <span id="channel-hint" class="channel-hint"></span>
+      </div>
+    </section>
+
+    <section class="draw-section">
+      <div id="card-stage" class="card-stage">
+        <div id="card-placeholder" class="card-placeholder">
+          <div class="placeholder-inner">
+            <div class="ph-lines"><i></i><i></i><i></i></div>
+            <p>一张空白的纸条</p>
+            <span>点一下，看看今天给你安排了什么</span>
+          </div>
+        </div>
+        <!-- 整张卡片可点击展开 -->
+        <article id="draw-card" class="draw-card" style="display:none" role="button" tabindex="0" aria-label="点开这张卡">
+          <div class="card-head">
+            <div class="card-eyebrow"><span id="card-no" class="card-no">NO.001</span><span class="card-eyebrow-sep"></span><span id="card-cat" class="card-cat">类目</span></div>
+            <span class="card-open">点开看怎么做 <b>↗</b></span>
+          </div>
+          <h2 id="card-title" class="card-title">标题</h2>
+          <p id="card-summary" class="card-summary">摘要</p>
+          <div id="card-tags" class="card-tags"></div>
+          <div class="card-meta">
+            <span id="card-time" class="card-meta-time">⏱ 30 分钟</span>
+            <span class="card-meta-sep"></span>
+            <span id="card-threshold" class="card-meta-thr">零门槛</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="draw-actions">
+        <button id="draw-btn" class="draw-btn"><span class="draw-btn-ico">✧</span> 点一点，抽一张</button>
+        <button id="fav-btn" class="round-btn" title="收藏这张" aria-label="收藏">♡</button>
+      </div>
+      <p class="draw-hint" id="draw-hint">每次都是随机的 · 最近抽过的会暂时避开</p>
+    </section>
+
+    <section class="stats-strip">
+      <div class="stat"><b id="stat-today">0</b><span>今日</span></div>
+      <div class="stat"><b id="stat-total">0</b><span>抽到</span></div>
+      <div class="stat"><b id="stat-fav">0</b><span>收藏</span></div>
+      <div class="stat"><b id="stat-done">0</b><span>做过</span></div>
+    </section>
+
+    <section class="recent-section" id="recent-section" style="display:none">
+      <div class="section-label"><span>最近抽到</span><span class="label-note">点一下可重看</span></div>
+      <div id="recent-list" class="recent-list"></div>
+    </section>
+
+    <footer class="page-end"><span></span>一格到此 · 明天再来<span></span></footer>
+  </main>
+
+  <!-- ============ 我的页 ============ -->
+  <main id="page-me" class="page" style="display:none">
+    <section class="me-head">
+      <div class="hero-stamp left"><span>YOUR ARCHIVE</span><i></i><span>一格一格</span></div>
+      <p class="hero-kicker">YOUR LITTLE ARCHIVE</p>
+      <h1 class="hero-title">我的<em>一格</em></h1>
+      <p class="me-sub">你最近被哪些方向吸引，这里都记着。</p>
+    </section>
+
+    <section class="ai-summary-card" id="ai-card">
+      <div class="ai-card-head"><span class="ai-badge">AI · 个人总结</span><span id="ai-mode" class="ai-mode">本地生成</span></div>
+      <p id="ai-text" class="ai-text">点一下，让它说说你最近都点了些什么。</p>
+      <div class="ai-card-foot">
+        <button id="ai-gen-btn" class="btn-primary-sm">生成我的总结</button>
+        <span class="ai-note">无网络时自动使用本地模板，不会白屏</span>
+      </div>
+    </section>
+
+    <section class="profile-section">
+      <div class="section-label"><span>我的兴趣画像</span><span class="label-note">按领域标签统计</span></div>
+      <div id="profile-chart" class="profile-chart"></div>
+      <p class="chart-caption">只统计领域标签，忽略「日常 / 体验」这类填充词，画像才不会失真。</p>
+    </section>
+
+    <section class="me-list-section">
+      <div class="section-label"><span>收藏</span><span id="fav-count" class="label-note">0 条</span></div>
+      <div id="fav-list" class="me-list"></div>
+    </section>
+
+    <section class="me-list-section">
+      <div class="section-label"><span>点击记录</span><span id="history-count" class="label-note">0 条</span></div>
+      <div id="history-list" class="me-list"></div>
+    </section>
+
+    <section class="settings-section">
+      <div class="section-label"><span>设置</span></div>
+      <div class="setting-row">
+        <label for="api-url">AI 接口地址（可选）</label>
+        <input id="api-url" type="text" placeholder="留空则使用本地模板生成">
+      </div>
+      <div class="setting-row">
+        <button id="clear-data-btn" class="btn-ghost-danger">清空所有记录</button>
+      </div>
+    </section>
+
+    <footer class="page-end"><span></span>你的格子，慢慢攒<span></span></footer>
+  </main>
+
+  <!-- ============ 详情弹层 ============ -->
+  <div id="detail-overlay" class="overlay" style="display:none">
+    <div class="sheet">
+      <button id="sheet-close" class="sheet-close" aria-label="关闭">×</button>
+      <div class="sheet-scroll">
+        <div class="sheet-lead">
+          <div class="sheet-eyebrow"><span id="d-cat" class="sheet-cat">类目</span><span id="d-no" class="sheet-no"></span></div>
+          <h2 id="d-title" class="sheet-title">标题</h2>
+          <p id="d-summary" class="sheet-summary">摘要</p>
+        </div>
+        <div id="d-tags" class="card-tags"></div>
+        <div class="sheet-meta"><span id="d-time">⏱ —</span><span class="sheet-meta-sep"></span><span id="d-threshold">零门槛</span></div>
+        <div id="d-source" class="sheet-source" style="display:none"></div>
+        <div class="sheet-block">
+          <h3 class="sheet-h3"><span class="sheet-h3-num">01</span>怎么做</h3>
+          <p id="d-detail" class="sheet-detail">详细内容</p>
+          <!-- 内嵌即时内容：点开就有一首诗 / 一段原文 / 一张图可看 -->
+          <div id="d-payload" class="payload-box" style="display:none">
+            <div class="payload-head"><span id="pl-kind" class="payload-kind">原文</span><span id="pl-work" class="payload-work">作品</span></div>
+            <div id="pl-body" class="payload-body"></div>
+            <p id="pl-guide" class="payload-guide"></p>
+          </div>
+        </div>
+        <div class="sheet-block">
+          <h3 class="sheet-h3"><span class="sheet-h3-num">02</span>从哪儿开始</h3>
+          <div class="entry-box">
+            <p id="d-entry" class="entry-text">入口</p>
+            <button id="entry-copy" class="btn-outline-sm">复制入口文字</button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button id="d-done" class="btn-primary-sm">✓ 我试过了</button>
+        <button id="d-fav" class="btn-outline-sm">♡ 收下这张</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 主题选择弹层 ============ -->
+  <div id="theme-overlay" class="overlay" style="display:none">
+    <div class="theme-panel">
+      <button id="theme-close" class="sheet-close" aria-label="关闭">×</button>
+      <div class="theme-panel-head"><h3>换一种心情</h3><span>选择你喜欢的颜色</span></div>
+      <p class="theme-panel-sub">界面配色会立即改变，并记住你的选择。</p>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <!-- ============ 底部导航 ============ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="explore"><span>✦</span>探索</button>
+    <button class="nav-item" data-page="me"><span>◉</span>我的</button>
+  </nav>
+
+  <div id="toast" class="toast" style="display:none"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

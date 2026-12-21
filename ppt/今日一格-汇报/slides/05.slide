@@ -1,0 +1,45 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>功能架构与核心交互</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '26px 60px 16px 60px' }}>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 184 }}>
+      <Box style={{ flex: 1, background: '#E8EFF8', border: '1px solid #1E4FA8', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>01</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>点一点抽卡</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>随机给一条探索点；卡片展示标题、摘要、类目与标签；可换一条、可收藏。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>02</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>五窗口切换</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>无所事事 / 文艺 / 学术 / 动手 / 身体，只在对应标签子集随机。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>03</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>详情与行动入口</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>可执行步骤 + 可复制入口 + 标记做过，把建议变成行动。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 184, marginTop: 18 }}>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>04</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>个人页与画像</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>点击记录、收藏列表、标签频次条形图，前三名分色标注。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>05</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>AI 个人总结</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>约 150 字趣味总结；无网络自动降级为本地模板，不白屏。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 16 }}>
+        <Text style={{ fontSize: 38, color: '#1E4FA8', fontWeight: 'bold' }}>06</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', fontWeight: 'bold', marginTop: 4 }}>五套主题切换</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.45, marginTop: 8 }}>暖纸/墨夜/青瓷/霞光/靛蓝，按审美切换并记住选择。</Text>
+      </Box>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 功能架构</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>05</Text>
+  </Box>
+</Slide>

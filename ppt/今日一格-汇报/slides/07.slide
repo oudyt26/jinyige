@@ -1,0 +1,33 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>多样性机制：不做随机抽签器</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '30px 60px 16px 60px' }}>
+    <Box style={{ flexDirection: 'row', gap: 20, height: 150 }}>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>① 随机池</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.6, marginTop: 10 }}>先按当前窗口过滤候选集，保证方向对题。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>② 去重窗口</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.6, marginTop: 10 }}>记住最近 40 条 id，优先从没抽过的里选；全抽过才重置。</Text>
+      </Box>
+      <Box style={{ flex: 1, background: '#E8EFF8', borderRadius: 10, padding: 18 }}>
+        <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold' }}>③ 标签画像</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.6, marginTop: 10 }}>统计点击标签并可视化，看见自己被哪些方向吸引。</Text>
+      </Box>
+    </Box>
+    <Box style={{ marginTop: 24, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
+      <Text style={{ fontSize: 26, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 14 }}>面试可讲的"算法"</Text>
+      <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.9 }}>
+        窗口过滤 → 去重随机 → 标签频次反馈。刻意不接推荐算法：低精度、高多样性，保证每次都是"意外的出口"，而不是算法投喂的旧口味。
+        <br />
+        这解决了用户提示词里最担心的问题——连点 20 次也不至于重复到腻。
+      </Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 多样性机制</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>07</Text>
+  </Box>
+</Slide>

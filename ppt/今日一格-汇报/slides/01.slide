@@ -1,0 +1,16 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 128, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 60 }}>
+    <Text style={{ fontSize: 22, color: '#FFFFFF', letterSpacing: 3 }}>《人工智能通识》课程综合设计</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '60px 80px 40px 80px', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 20, color: '#3D7BD9', letterSpacing: 4, fontWeight: 'bold', marginBottom: 24 }}>A LITTLE CARD FOR TODAY</Text>
+    <Text style={{ fontSize: 76, color: '#1A2230', fontWeight: 'bold', lineHeight: 1.15, marginBottom: 20 }}>今日一格</Text>
+    <Text style={{ fontSize: 34, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 36 }}>面向大学生的兴趣探索决策工具</Text>
+    <Box style={{ width: 120, height: 5, background: '#FFC107', marginBottom: 36 }} />
+    <Text style={{ fontSize: 26, color: '#4A5568', lineHeight: 1.7 }}>你是在一天重复 365 天，还是过了真正的 365 天？</Text>
+  </Box>
+  <Box style={{ height: 90, background: '#F7F9FC', width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 60, paddingRight: 60 }}>
+    <Text style={{ fontSize: 18, color: '#4A5568' }}>汇报人：（按实际填写）　专业班级：（按实际填写）</Text>
+    <Text style={{ fontSize: 18, color: '#1E4FA8' }}>2026 年 12 月</Text>
+  </Box>
+</Slide>

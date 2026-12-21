@@ -1,0 +1,30 @@
+<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
+  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
+    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>测试验证与已知缺陷</Text>
+  </Box>
+  <Box style={{ flex: 1, padding: '30px 60px 16px 60px' }}>
+    <Box style={{ height: 300, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 10, padding: 20 }}>
+      {[
+        ['核心功能 13 项', '浏览器端到端探针', '全部通过'],
+        ['375px 布局', 'CDP 模拟视口', '无横向滚动'],
+        ['连续点击 20 次', '自动化连点', '去重窗口生效'],
+        ['AI 总结降级', '不填接口地址', '本地模板正常'],
+        ['主题持久化', '切换后刷新', '5 套均保持'],
+      ].map((r, i) => (
+        <Box key={i} style={{ flexDirection: 'row', height: 48, alignItems: 'center', borderBottom: '1px solid #E5E7EB' }}>
+          <Text style={{ fontSize: 18, color: '#1A2230', width: 260 }}>{r[0]}</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', flex: 1 }}>{r[1]}</Text>
+          <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>{r[2]}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ marginTop: 22, height: 140, background: '#FBF1F3', borderRadius: 10, padding: 20 }}>
+      <Text style={{ fontSize: 23, color: '#A31F34', fontWeight: 'bold', marginBottom: 10 }}>已知缺陷（如实列出）</Text>
+      <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.7 }}>去重窗口只记最近 40 条，长期高频仍可能重复；本地总结语句较固定；动手窗口条目偏少；未在 Safari 旧版测试。</Text>
+    </Box>
+  </Box>
+  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 测试验证</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>11</Text>
+  </Box>
+</Slide>
