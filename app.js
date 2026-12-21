@@ -9,7 +9,11 @@ var LS = {
   done:    'jinyige_done_v1',      // [id] 做过
   api:     'jinyige_api_v1',       // AI 接口地址
   theme:   'jinyige_theme_v2',
-  recent:  'jinyige_recent_v1'     // 最近抽过的 id（去重窗口）
+  recent:  'jinyige_recent_v1',    // 最近抽过的 id（去重窗口）
+  wordRecent:  'jinyige_word_recent_v1',  // 单词卡去重窗口
+  eatRecent:   'jinyige_eat_recent_v1',   // 吃什么卡去重窗口
+  wordFav:     'jinyige_word_fav_v1',
+  eatFav:      'jinyige_eat_fav_v1'
 };
 
 var state = { channel:'all', current:null, page:'explore' };
@@ -32,6 +36,10 @@ function channelByKey(key){
 }
 function poolFor(key){
   if(!key||key==='all') return ALL.slice();
+  // v3：按新分类 bucket 过滤（漫游=all，其余各归其类）
+  var byBucket=ALL.filter(function(it){ return it.bucket===key; });
+  if(byBucket.length) return byBucket;
+  // 兼容旧数据：按标签过滤
   var ch=channelByKey(key), tags=ch.tags||[];
   return ALL.filter(function(it){
     return (it.profileTags||[]).some(function(t){ return tags.indexOf(t)>-1; });
@@ -307,14 +315,309 @@ function genSummary(){
     .catch(function(){ $('ai-mode').textContent='已降级为本地'; box.classList.remove('pending'); box.textContent=localSummary(); toast('网络不可用，已用本地模板生成'); });
 }
 
+/* ============================================================
+   单词卡 / 吃什么卡：沿用同一套抽卡内核（加权随机 + 去重窗口 + 收藏 + 本地存储）
+   ============================================================ */
+var MINI = (typeof MINI_DATA !== 'undefined') ? MINI_DATA : {words:[], eats:[]};
+var miniCtx = null; // 'word' | 'eat'
+var miniCur = null;
+
+function miniPick(list, recentKey){
+  var recent=load(recentKey,[]);
+  var use=list.filter(function(it){ return recent.indexOf(it.id)<0; });
+  if(!use.length) use=list.slice();
+  var item=use[Math.floor(Math.random()*use.length)];
+  recent.push(item.id);
+  if(recent.length>Math.max(8,Math.floor(list.length/2))) recent=recent.slice(-Math.max(8,Math.floor(list.length/2)));
+  save(recentKey,recent);
+  return item;
+}
+function miniIsFav(kind,id){ return load(kind==='word'?LS.wordFav:LS.eatFav,[]).indexOf(id)>-1; }
+function miniToggleFav(kind,id){
+  if(kind==='tool'){
+    var cfg=toolCfg(), tarr=load(cfg.fav,[]), ti=tarr.indexOf(id);
+    if(ti>-1){ tarr.splice(ti,1); toast('已取消收藏'); } else { tarr.push(id); toast('已收下'); }
+    save(cfg.fav,tarr);
+    renderToolFav(); syncToolFavBtn();
+    $('mini-fav').textContent=ti>-1?'♡ 收下这张':'♥ 已收下';
+    return;
+  }
+  var key=kind==='word'?LS.wordFav:LS.eatFav, arr=load(key,[]), i=arr.indexOf(id);
+  if(i>-1){ arr.splice(i,1); toast('已取消收藏'); } else { arr.push(id); toast('已收下'); }
+  save(key,arr);
+  if(kind==='word'){ renderWordFav(); syncWordFavBtn(); }
+  else { renderEatFav(); syncEatFavBtn(); }
+}
+
+/* ---- 单词卡 ---- */
+function drawWord(){
+  var it=miniPick(MINI.words, LS.wordRecent); miniCur=it; bumpWordToday();
+  $('word-placeholder').style.display='none';
+  var c=$('word-card'); c.style.display='flex';
+  c.classList.remove('refresh'); void c.offsetWidth; c.classList.add('refresh');
+  $('word-no').textContent='NO. '+it.id.replace('W','');
+  $('word-pos').textContent=it.pos;
+  $('word-term').textContent=it.term;
+  $('word-phonetic').textContent=it.phonetic;
+  $('word-meaning').textContent=it.meaning;
+  $('word-level').textContent=it.level+' · '+it.tags[0];
+  var t=$('word-tags'); t.innerHTML='';
+  it.tags.slice(0,4).forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; t.appendChild(s); });
+  var h=load(LS.history,[]).filter(function(r){ return todayKey()===new Date(r.time).getFullYear()+'-'+(new Date(r.time).getMonth()+1)+'-'+new Date(r.time).getDate(); }).length;
+  $('word-hint').textContent='今天抽了 '+wordToday()+' 个 · 口袋 '+load(LS.wordFav,[]).length+' 个';
+  syncWordFavBtn();
+}
+function wordToday(){
+  var arr=load('jinyige_word_today_v1',[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  return rec?rec.n:0;
+}
+function bumpWordToday(){
+  var arr=load('jinyige_word_today_v1',[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  if(rec) rec.n++; else arr.push({k:k,n:1});
+  if(arr.length>60) arr=arr.slice(-60);
+  save('jinyige_word_today_v1',arr);
+}
+function syncWordFavBtn(){ if(miniCur){ var f=miniIsFav('word',miniCur.id); $('word-fav-btn').classList.toggle('faved',f); $('word-fav-btn').textContent=f?'♥':'♡'; } }
+function renderWordFav(){
+  var arr=load(LS.wordFav,[]), box=$('word-fav-list');
+  $('word-fav-count').textContent=arr.length+' 个'; box.innerHTML='';
+  if(!arr.length){ box.innerHTML='<div class="empty-tip">还没有收词，抽到一个点 ♡ 收进口袋</div>'; return; }
+  arr.forEach(function(id){
+    var w=MINI.words.filter(function(x){return x.id===id;})[0]; if(!w) return;
+    var el=document.createElement('div'); el.className='me-item';
+    el.innerHTML='<span class="mi-idx">文</span><div class="mi-body"><div class="mi-title">'+esc(w.term)+' <span style="font-size:11px;color:var(--faint)">'+esc(w.pos)+'</span></div><div class="mi-meta">'+esc(w.meaning)+'</div></div><span class="mi-del">›</span>';
+    el.onclick=function(){ showMini('word',w); };
+    box.appendChild(el);
+  });
+}
+
+/* ---- 吃什么卡 ---- */
+function drawEat(){
+  var it=miniPick(MINI.eats, LS.eatRecent); miniCur=it; bumpEatToday();
+  $('eat-placeholder').style.display='none';
+  var c=$('eat-card'); c.style.display='flex';
+  c.classList.remove('refresh'); void c.offsetWidth; c.classList.add('refresh');
+  $('eat-no').textContent='NO. '+it.id.replace('F','');
+  $('eat-meal').textContent=it.meal;
+  $('eat-title').textContent=it.title;
+  $('eat-where').textContent=it.where;
+  $('eat-cost').textContent='￥ '+it.cost;
+  $('eat-time').textContent=it.time;
+  var t=$('eat-tags'); t.innerHTML='';
+  it.tags.slice(0,4).forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; t.appendChild(s); });
+  $('eat-hint').textContent='今天抽了 '+eatToday()+' 次 · 想吃清单 '+load(LS.eatFav,[]).length+' 个';
+  syncEatFavBtn();
+}
+function eatToday(){
+  var arr=load('jinyige_eat_today_v1',[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  return rec?rec.n:0;
+}
+function bumpEatToday(){
+  var arr=load('jinyige_eat_today_v1',[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  if(rec) rec.n++; else arr.push({k:k,n:1});
+  if(arr.length>60) arr=arr.slice(-60);
+  save('jinyige_eat_today_v1',arr);
+}
+function syncEatFavBtn(){ if(miniCur){ var f=miniIsFav('eat',miniCur.id); $('eat-fav-btn').classList.toggle('faved',f); $('eat-fav-btn').textContent=f?'♥':'♡'; } }
+function renderEatFav(){
+  var arr=load(LS.eatFav,[]), box=$('eat-fav-list');
+  $('eat-fav-count').textContent=arr.length+' 个'; box.innerHTML='';
+  if(!arr.length){ box.innerHTML='<div class="empty-tip">还没有收藏，抽到想吃的点 ♡</div>'; return; }
+  arr.forEach(function(id){
+    var w=MINI.eats.filter(function(x){return x.id===id;})[0]; if(!w) return;
+    var el=document.createElement('div'); el.className='me-item';
+    el.innerHTML='<span class="mi-idx">食</span><div class="mi-body"><div class="mi-title">'+esc(w.title)+'</div><div class="mi-meta">'+esc(w.meal)+' · '+esc(w.cost)+'</div></div><span class="mi-del">›</span>';
+    el.onclick=function(){ showMini('eat',w); };
+    box.appendChild(el);
+  });
+}
+
+/* ---- 迷你详情 ---- */
+function showMini(kind, it){
+  miniCtx=kind; miniCur=it;
+  if(kind==='word'){
+    $('mini-cat').textContent=it.pos; $('mini-no').textContent='NO. '+it.id.replace('W','');
+    $('mini-title').textContent=it.term; $('mini-summary').textContent=it.meaning;
+    $('mini-extra').querySelector('.sheet-h3-num').textContent='01';
+    $('mini-h3-text').textContent='记法与例句';
+    $('mini-detail').textContent=it.detail;
+    $('mini-fav').textContent=miniIsFav('word',it.id)?'♥ 已收下':'♡ 收进口袋';
+  }else{
+    $('mini-cat').textContent=it.meal; $('mini-no').textContent='NO. '+it.id.replace('F','');
+    $('mini-title').textContent=it.title; $('mini-summary').textContent=it.where+' · '+it.cost+' · '+it.time;
+    $('mini-extra').querySelector('.sheet-h3-num').textContent='01';
+    $('mini-h3-text').textContent='怎么点 / 怎么做';
+    $('mini-detail').textContent=it.detail+'\n\n小提示：'+it.tip;
+    $('mini-fav').textContent=miniIsFav('eat',it.id)?'♥ 已收藏':'♡ 收下这张';
+  }
+  var tg=$('mini-tags'); tg.innerHTML='';
+  it.tags.forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; tg.appendChild(s); });
+  $('mini-overlay').style.display='flex';
+}
+function closeMini(){ $('mini-overlay').style.display='none'; }
+
+/* ============================================================
+   百宝箱：金句 / 冷知识 / 每日一问
+   —— 和探索卡、单词卡、吃什么卡共用同一套抽卡内核：
+      随机 + 去重窗口 + 收藏 + 当日计数 + localStorage
+   ============================================================ */
+var TOOL_MODULES = {
+  quote:  {key:'quote', label:'金句', icon:'“', cat:'金句',
+           data:(MINI.quotes||[]), favLabel:'我的金句口袋',
+           recent:'jinyige_tool_quote_recent_v1', fav:'jinyige_tool_quote_fav_v1', today:'jinyige_tool_quote_today_v1'},
+  fact:   {key:'fact', label:'冷知识', icon:'✳', cat:'冷知识',
+           data:(MINI.facts||[]), favLabel:'我的冷知识口袋',
+           recent:'jinyige_tool_fact_recent_v1', fav:'jinyige_tool_fact_fav_v1', today:'jinyige_tool_fact_today_v1'},
+  prompt: {key:'prompt', label:'每日一问', icon:'?', cat:'每日一问',
+           data:(MINI.prompts||[]), favLabel:'我的问题口袋',
+           recent:'jinyige_tool_prompt_recent_v1', fav:'jinyige_tool_prompt_fav_v1', today:'jinyige_tool_prompt_today_v1'}
+};
+var toolKey='quote', toolCur=null;
+function toolCfg(){ return TOOL_MODULES[toolKey]; }
+function toolToday(cfg){
+  var arr=load(cfg.today,[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  return rec?rec.n:0;
+}
+function bumpToolToday(cfg){
+  var arr=load(cfg.today,[]), k=todayKey();
+  var rec=arr.filter(function(x){ return x.k===k; })[0];
+  if(rec) rec.n++; else arr.push({k:k,n:1});
+  if(arr.length>60) arr=arr.slice(-60);
+  save(cfg.today,arr);
+}
+function renderToolSwitch(){
+  var box=$('tool-switch'); if(!box) return;
+  box.innerHTML='';
+  Object.keys(TOOL_MODULES).forEach(function(k){
+    var m=TOOL_MODULES[k], b=document.createElement('button');
+    b.className='tool-tab'+(k===toolKey?' active':'');
+    b.innerHTML='<span class="tool-tab-ico">'+esc(m.icon)+'</span><span class="tool-tab-name">'+esc(m.label)+'</span>';
+    b.onclick=function(){ setTool(k); };
+    box.appendChild(b);
+  });
+}
+function setTool(key){
+  toolKey=key; toolCur=null;
+  renderToolSwitch();
+  $('tool-placeholder').style.display='flex'; $('tool-card').style.display='none';
+  var cfg=toolCfg();
+  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+  renderToolFav();
+}
+function drawTool(){
+  var cfg=toolCfg();
+  if(!cfg.data.length){ toast('这个格子还在整理中'); return; }
+  var it=miniPick(cfg.data, cfg.recent);
+  toolCur=it; miniCur=it; bumpToolToday(cfg);
+  $('tool-placeholder').style.display='none';
+  var c=$('tool-card'); c.style.display='flex';
+  c.classList.remove('refresh'); void c.offsetWidth; c.classList.add('refresh');
+  var title=$('tool-title');
+  if(cfg.key==='quote'){
+    $('tool-no').textContent='NO. '+it.id.replace('Q','');
+    $('tool-cat').textContent=it.who;
+    title.className='tool-title quote-text'; title.textContent=it.text;
+    $('tool-summary').textContent=it.work;
+    $('tool-meta1').textContent='30 句随手翻';
+    $('tool-meta2').textContent='一天一句';
+  }else if(cfg.key==='fact'){
+    $('tool-no').textContent='NO. '+it.id.replace('K','');
+    $('tool-cat').textContent='冷知识';
+    title.className='tool-title'; title.textContent=it.title;
+    $('tool-summary').textContent=it.body;
+    $('tool-meta1').textContent='30 条反常识';
+    $('tool-meta2').textContent='讲给同学听';
+  }else{
+    $('tool-no').textContent='NO. '+it.id.replace('P','');
+    $('tool-cat').textContent=it.kind;
+    title.className='tool-title'; title.textContent=it.q;
+    $('tool-summary').textContent='写给今天的自己';
+    $('tool-meta1').textContent='30 个问题';
+    $('tool-meta2').textContent='每天一问';
+  }
+  var t=$('tool-tags'); t.innerHTML='';
+  it.tags.slice(0,4).forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; t.appendChild(s); });
+  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+  syncToolFavBtn();
+}
+function syncToolFavBtn(){
+  if(!toolCur) return;
+  var cfg=toolCfg(), f=load(cfg.fav,[]).indexOf(toolCur.id)>-1;
+  $('tool-fav-btn').classList.toggle('faved',f);
+  $('tool-fav-btn').textContent=f?'♥':'♡';
+}
+function renderToolFav(){
+  var cfg=toolCfg(), arr=load(cfg.fav,[]), box=$('tool-fav-list');
+  $('tool-fav-label').textContent=cfg.favLabel;
+  $('tool-fav-count').textContent=arr.length+' 张';
+  box.innerHTML='';
+  if(!arr.length){ box.innerHTML='<div class="empty-tip">抽到喜欢的，点 ♡ 收进口袋</div>'; return; }
+  arr.forEach(function(id){
+    var w=cfg.data.filter(function(x){ return x.id===id; })[0]; if(!w) return;
+    var main=cfg.key==='quote'?w.text:(cfg.key==='fact'?w.title:w.q);
+    var sub=cfg.key==='quote'?(w.who+' · '+w.work):(cfg.key==='fact'?w.body.slice(0,30)+'…':'写下来，就是今天的答案');
+    var el=document.createElement('div'); el.className='me-item';
+    el.innerHTML='<span class="mi-idx">'+esc(cfg.icon)+'</span><div class="mi-body"><div class="mi-title">'+esc(main)+'</div><div class="mi-meta">'+esc(sub)+'</div></div><span class="mi-del">›</span>';
+    el.onclick=function(){ toolCur=w; showToolMini(); };
+    box.appendChild(el);
+  });
+}
+function showToolMini(){
+  if(!toolCur) return;
+  var cfg=toolCfg(), it=toolCur;
+  miniCtx='tool'; miniCur=it;
+  if(cfg.key==='quote'){
+    $('mini-cat').textContent=it.who;
+    $('mini-no').textContent='NO. '+it.id.replace('Q','');
+    $('mini-title').textContent=it.work;
+    $('mini-summary').textContent=it.text;
+    $('mini-h3-text').textContent='这句话的意思';
+    $('mini-detail').textContent=it.detail;
+  }else if(cfg.key==='fact'){
+    $('mini-cat').textContent='冷知识';
+    $('mini-no').textContent='NO. '+it.id.replace('K','');
+    $('mini-title').textContent=it.title;
+    $('mini-summary').textContent=it.body;
+    $('mini-h3-text').textContent='为什么这样';
+    $('mini-detail').textContent=it.detail;
+  }else{
+    $('mini-cat').textContent=it.kind;
+    $('mini-no').textContent='NO. '+it.id.replace('P','');
+    $('mini-title').textContent=it.q;
+    $('mini-summary').textContent='写给今天的自己';
+    $('mini-h3-text').textContent='可以这样写';
+    $('mini-detail').textContent=it.detail;
+  }
+  $('mini-extra').querySelector('.sheet-h3-num').textContent='01';
+  var tg=$('mini-tags'); tg.innerHTML='';
+  it.tags.forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; tg.appendChild(s); });
+  $('mini-fav').textContent=load(cfg.fav,[]).indexOf(it.id)>-1?'♥ 已收下':'♡ 收下这张';
+  $('mini-overlay').style.display='flex';
+}
+
 /* ---------- 导航与页面切换 ---------- */
 function go(page){
   state.page=page;
   $('page-explore').style.display = page==='explore'?'block':'none';
+  $('page-word').style.display = page==='word'?'block':'none';
+  $('page-eat').style.display = page==='eat'?'block':'none';
+  $('page-tool').style.display = page==='tool'?'block':'none';
   $('page-me').style.display = page==='me'?'block':'none';
   document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.dataset.page===page); });
   window.scrollTo(0,0);
   if(page==='me') renderMe();
+  if(page==='word'){ renderWordFav(); $('word-hint').textContent='今天抽了 '+wordToday()+' 个 · 口袋 '+load(LS.wordFav,[]).length+' 个'; }
+  if(page==='eat'){ renderEatFav(); $('eat-hint').textContent='今天抽了 '+eatToday()+' 次 · 想吃清单 '+load(LS.eatFav,[]).length+' 个'; }
+  if(page==='tool'){
+    renderToolSwitch(); renderToolFav();
+    var cfg=toolCfg();
+    $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+  }
 }
 
 /* ---------- 事件绑定 ---------- */
@@ -353,10 +656,35 @@ function bind(){
   };
   document.querySelectorAll('.nav-item').forEach(function(b){ b.onclick=function(){ go(b.dataset.page); }; });
   document.querySelector('.brand').onclick=function(){ go('explore'); };
+  // 单词卡
+  $('word-draw-btn').onclick=drawWord;
+  $('word-placeholder').onclick=drawWord;
+  $('word-card').onclick=function(){ if(miniCur) showMini('word',miniCur); };
+  $('word-fav-btn').onclick=function(){ if(!miniCur){toast('先抽一个词吧');return;} miniToggleFav('word',miniCur.id); };
+  // 吃什么卡
+  $('eat-draw-btn').onclick=drawEat;
+  $('eat-placeholder').onclick=drawEat;
+  $('eat-card').onclick=function(){ if(miniCur) showMini('eat',miniCur); };
+  $('eat-fav-btn').onclick=function(){ if(!miniCur){toast('先抽一张饭卡吧');return;} miniToggleFav('eat',miniCur.id); };
+  // 百宝箱
+  $('tool-draw-btn').onclick=drawTool;
+  $('tool-placeholder').onclick=drawTool;
+  $('tool-card').onclick=function(){ if(toolCur) showToolMini(); };
+  $('tool-fav-btn').onclick=function(){ if(!toolCur){toast('先抽一张小卡吧');return;} miniToggleFav('tool',toolCur.id); };
+  $('tool-goto-word').onclick=function(){ go('word'); };
+  $('tool-goto-eat').onclick=function(){ go('eat'); };
+  renderToolSwitch();
+  // 迷你详情
+  $('mini-close').onclick=closeMini;
+  $('mini-overlay').onclick=function(e){ if(e.target===$('mini-overlay')) closeMini(); };
+  $('mini-fav').onclick=function(){ if(miniCur) miniToggleFav(miniCtx,miniCur.id); };
   $('ai-gen-btn').onclick=genSummary;
   $('clear-data-btn').onclick=function(){
     if(!confirm('确定清空所有点击记录、收藏和做过标记？此操作不可撤销。')) return;
-    [LS.history,LS.fav,LS.done,LS.recent].forEach(function(k){ localStorage.removeItem(k); });
+    var wipe=[LS.history,LS.fav,LS.done,LS.recent,LS.wordFav,LS.eatFav,LS.wordRecent,LS.eatRecent,
+      'jinyige_word_today_v1','jinyige_eat_today_v1'];
+    Object.keys(TOOL_MODULES).forEach(function(k){ var m=TOOL_MODULES[k]; wipe.push(m.fav,m.recent,m.today); });
+    wipe.forEach(function(k){ localStorage.removeItem(k); });
     renderMe(); renderRecent(); toast('已清空'); go('explore'); $('card-placeholder').style.display='flex'; $('draw-card').style.display='none'; state.current=null;
   };
   var apiVal=load(LS.api,''); $('api-url').value=apiVal||'';

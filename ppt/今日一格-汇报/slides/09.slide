@@ -1,32 +1,58 @@
-<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
-  <Box style={{ height: 80, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
-    <Text style={{ fontSize: 34, color: '#FFFFFF', fontWeight: 'bold' }}>主题系统：按审美切换 UI</Text>
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', left: 0, top: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, padding: 16, background: '#E8EFF8', borderRadius: 6 }}>
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>七、AI 协作的 7 轮关键交互</Text>
   </Box>
-  <Box style={{ flex: 1, padding: '34px 60px 16px 60px' }}>
-    <Box style={{ flexDirection: 'row', gap: 18, height: 230 }}>
-      {[
-        ['暖纸', '米白 + 赭石', '#B4623F', '#F7F3EC'],
-        ['墨夜', '深灰 + 暖橘', '#D98A63', '#1C1B19'],
-        ['青瓷', '淡青 + 竹绿', '#4F7A62', '#EEF2EE'],
-        ['霞光', '暖粉 + 玫瑰', '#B9616C', '#FAF1EF'],
-        ['靛蓝', '冷白 + 藏蓝', '#3F628C', '#EEF1F6'],
-      ].map((t, i) => (
-        <Box key={i} style={{ flex: 1, borderRadius: 10, padding: 16, background: t[3], border: '1px solid #D6DCE5', justifyContent: 'space-between' }}>
-          <Box style={{ height: 70, background: t[3], borderRadius: 8, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 10 }}>
-            <Box style={{ width: 54, height: 8, background: t[2], borderRadius: 4 }} />
-          </Box>
-          <Text style={{ fontSize: 21, color: '#1A2230', fontWeight: 'bold' }}>{t[0]}</Text>
-          <Text style={{ fontSize: 15, color: '#4A5568' }}>{t[1]}</Text>
-        </Box>
-      ))}
-    </Box>
-    <Box style={{ marginTop: 28, height: 150, background: '#F0F5FC', border: '1px solid #D6DCE5', borderRadius: 10, padding: 22 }}>
-      <Text style={{ fontSize: 24, color: '#1E4FA8', fontWeight: 'bold', marginBottom: 12 }}>实现方式</Text>
-      <Text style={{ fontSize: 19, color: '#4A5568', lineHeight: 1.7 }}>5 套主题全部用 CSS 变量，切换只改 body[data-theme]；选择写入 localStorage，刷新后保持。顶栏 ◐ 按钮弹出选择器，实时切换。</Text>
-    </Box>
+  <Box style={{ height: 24 }} />
+  <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, justifyContent: 'space-between' }}><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>01</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>推倒重来 · 一页纸方案</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>放弃旧札记 App；先定技术选型、文件结构、数据结构，再动手写代码。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>02</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>内容标准 · 批量数据</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>60 -> 218 -> 355 -> 446 -> 482 -> 563 条；标签归一化，逐条验收“明天真的会去做吗”。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>03</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>纠错 · 频道与卡片</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>否定五窗口/换一批/九宫格；定型 6 个固定频道，重写卡片信息层级。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>04</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>纠错 · 来源边界</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>平台私域内容不能用二手报道冒充；先给平台内 AI 提示词，再按来源分层入库。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>05</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>纠错 · 来源边界后收尾</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>总结要有活人感与证据，失败降级；freq 权重 + 单文件版交付。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>06</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>新分类 + 内核复用 + 理念</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>6 类重命名并按 bucket 归类；底边栏复用内核做单词卡/吃什么卡；沉淀五条设计理念。</Text>
+      </Box>
+    </Box><Box style={{ width: 1160, height: 60, padding: 8, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <Text style={{ fontSize: 27, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>07</Text>
+      <Box style={{ width: 990 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>v4 扩充 + 百宝箱 + UI 较真</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.35 }}>按“喜闻乐见”补 81 张到 563；加金句/冷知识/每日一问三格；390px 逐页截图验证无重叠。</Text>
+      </Box>
+    </Box></Box></Box>
+  <Box style={{ height: 12 }} />
+  <Box style={{ height: 50, width: 1160, padding: 12, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 20, color: '#1E4FA8' }}>AI 负责实现与批量生成；内容标准、纠错判断和验收由我主导。</Text>
   </Box>
-  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
-    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 主题系统</Text>
-    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>09</Text>
+  <Box style={{ position: 'absolute', left: 60, bottom: 18, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 人工智能通识课程设计</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>9 / 12</Text>
   </Box>
 </Slide>

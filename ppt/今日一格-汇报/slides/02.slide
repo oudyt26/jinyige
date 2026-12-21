@@ -1,26 +1,52 @@
-<Slide style={{ backgroundColor: '#FFFFFF', padding: 0 }}>
-  <Box style={{ height: 96, background: '#1E4FA8', width: '100%', justifyContent: 'center', paddingLeft: 50 }}>
-    <Text style={{ fontSize: 36, color: '#FFFFFF', fontWeight: 'bold', letterSpacing: 2 }}>目录</Text>
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', left: 0, top: 0, width: 1280, height: 12, background: '#1E4FA8' }} />
+  <Box style={{ flexDirection: 'row', alignItems: 'center', height: 64, padding: 16, background: '#E8EFF8', borderRadius: 6 }}>
+    <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>汇报目录</Text>
   </Box>
-  <Box style={{ flex: 1, padding: '48px 70px 30px 70px', justifyContent: 'space-between' }}>
-    {[
-      ['01', '选题背景与产品哲学', '为什么做「今日一格」'],
-      ['02', '功能架构与核心交互', '点一点、五窗口、详情与画像'],
-      ['03', '内容数据与设计多样性', '218 条探索点与去重窗口'],
-      ['04', 'AI 协作实现过程', '五轮迭代与一次纠错'],
-      ['05', '测试验证与总结', '边界、移动端、反思'],
-    ].map((it, idx) => (
-      <Box key={idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 26, height: 92, borderBottom: '1px solid #D6DCE5' }}>
-        <Text style={{ fontSize: 50, color: '#1E4FA8', fontWeight: 'bold', width: 90 }}>{it[0]}</Text>
-        <Box style={{ flex: 1 }}>
-          <Text style={{ fontSize: 27, color: '#1A2230', fontWeight: 'bold', marginBottom: 4 }}>{it[1]}</Text>
-          <Text style={{ fontSize: 18, color: '#4A5568' }}>{it[2]}</Text>
-        </Box>
+  <Box style={{ height: 24 }} />
+  <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignContent: 'center' }}><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>01</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>问题与定位</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>空白时间被算法接管，需要一个具体出口</Text>
       </Box>
-    ))}
+    </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>02</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>功能与数据</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>6 个新分类、563 张卡、五栏内核复用模块</Text>
+      </Box>
+    </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>03</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>内容与算法</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>来源分层、频次权重、40 条去重窗口</Text>
+      </Box>
+    </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>04</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>AI 协作过程</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>7 轮关键交互，含分类重构、v4 扩充与 UI 较真</Text>
+      </Box>
+    </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>05</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>成果与验证</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>390px 真机视口逐页验证、单文件离线、已知缺陷</Text>
+      </Box>
+    </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>06</Text>
+      <Box style={{ width: 430 }}>
+        <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>总结与展望</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>可讲清、可演示、可离线才是完整交付</Text>
+      </Box>
+    </Box></Box></Box>
+  <Box style={{ height: 12 }} />
+  <Box style={{ height: 50, width: 1160, padding: 12, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', justifyContent: 'center' }}>
+    <Text style={{ fontSize: 20, color: '#1E4FA8' }}>主线：提出问题 -> 给出方案 -> 展示证据 -> 说明边界。</Text>
   </Box>
-  <Box style={{ height: 50, background: '#F7F9FC', width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 50, paddingRight: 50 }}>
-    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 综合设计报告</Text>
-    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>02</Text>
+  <Box style={{ position: 'absolute', left: 60, bottom: 18, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#4A5568' }}>今日一格 · 人工智能通识课程设计</Text>
+    <Text style={{ fontSize: 14, color: '#1E4FA8' }}>2 / 12</Text>
   </Box>
 </Slide>
