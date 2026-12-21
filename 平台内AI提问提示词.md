@@ -108,7 +108,7 @@ title, summary, category, tags, profileTags, detail, entry, duration, threshold�
 ## 5. 你拿回来后我会怎么处理
 
 你把平台 AI 的输出贴给我（JSON、表格、自然语言都可以），我会：
-1. 去重：跟现有 563 张卡比对，删掉重复的；
+1. 去重：跟现有 685 张卡比对，删掉重复的；
 2. 过滤：剔除“提升审美/治愈自我”之类的空洞卡；
 3. 补字段：按本项目格式补 `id`、窗口/频道映射、`profileTags`、`payload`；
 4. 落库：写入 `data/explorations.json`，同步 `data.js`，再把单文件版重建；

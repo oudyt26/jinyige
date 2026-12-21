@@ -139,68 +139,7 @@
     <footer class="page-end"><span></span>你的格子，慢慢攒<span></span></footer>
   </main>
 
-  <!-- ============ 单词卡页 ============ -->
-  <main id="page-word" class="page" style="display:none">
-    <section class="me-head">
-      <div class="hero-stamp left"><span>WORD OF THE DAY</span><i></i><span>一天一词</span></div>
-      <p class="hero-kicker">A WORD A DAY</p>
-      <h1 class="hero-title">今天，记个<em>新词</em></h1>
-      <p class="me-sub">沿用同一套抽卡内核：随机、去重、收进口袋。一天一个，攒起来就是你的。</p>
-    </section>
 
-    <section class="mini-stage">
-      <div id="word-placeholder" class="card-placeholder mini-placeholder">
-        <div class="placeholder-inner"><div class="ph-lines"><i></i><i></i><i></i></div>
-          <p>一张空白的单词卡</p><span>点一下，看看今天给你安排了哪个词</span></div>
-      </div>
-      <article id="word-card" class="draw-card mini-card" style="display:none">
-        <div class="card-head"><div class="card-eyebrow"><span id="word-no" class="card-no">NO.001</span><span class="card-eyebrow-sep"></span><span id="word-pos" class="card-cat">词性</span></div>
-          <span class="card-open">点开看用法 <b>↗</b></span></div>
-        <h2 id="word-term" class="mini-term">word</h2>
-        <p id="word-phonetic" class="mini-phonetic">/wɜːd/</p>
-        <p id="word-meaning" class="card-summary">释义</p>
-        <div id="word-tags" class="card-tags"></div>
-        <div class="card-meta"><span id="word-level" class="card-meta-time">等级</span><span class="card-meta-sep"></span><span class="card-meta-thr">一天一词</span></div>
-      </article>
-    </section>
-    <div class="draw-actions"><button id="word-draw-btn" class="draw-btn"><span class="draw-btn-ico">✧</span> 抽一个词</button>
-      <button id="word-fav-btn" class="round-btn" title="收进口袋" aria-label="收藏">♡</button></div>
-    <p class="draw-hint" id="word-hint">今天 0 个 · 累计 0 个</p>
-    <section class="me-list-section"><div class="section-label"><span>我的单词口袋</span><span id="word-fav-count" class="label-note">0 个</span></div>
-      <div id="word-fav-list" class="me-list"></div></section>
-    <footer class="page-end"><span></span>一词一格 · 慢慢攒<span></span></footer>
-  </main>
-
-  <!-- ============ 吃什么卡页 ============ -->
-  <main id="page-eat" class="page" style="display:none">
-    <section class="me-head">
-      <div class="hero-stamp left"><span>WHAT TO EAT</span><i></i><span>今天吃啥</span></div>
-      <p class="hero-kicker">ONE MEAL A DAY</p>
-      <h1 class="hero-title">今天，吃<em>点好的</em></h1>
-      <p class="me-sub">选择困难症的解药。沿用同一套抽卡内核，随机替你决定，从早餐到夜宵。</p>
-    </section>
-
-    <section class="mini-stage">
-      <div id="eat-placeholder" class="card-placeholder mini-placeholder">
-        <div class="placeholder-inner"><div class="ph-lines"><i></i><i></i><i></i></div>
-          <p>一张空白的饭卡</p><span>点一下，看看今天吃什么</span></div>
-      </div>
-      <article id="eat-card" class="draw-card mini-card" style="display:none">
-        <div class="card-head"><div class="card-eyebrow"><span id="eat-no" class="card-no">NO.001</span><span class="card-eyebrow-sep"></span><span id="eat-meal" class="card-cat">早餐</span></div>
-          <span class="card-open">点开看怎么点 <b>↗</b></span></div>
-        <h2 id="eat-title" class="card-title mini-eat-title">吃什么</h2>
-        <p id="eat-where" class="card-summary">在哪吃</p>
-        <div id="eat-tags" class="card-tags"></div>
-        <div class="card-meta"><span id="eat-cost" class="card-meta-time">花费</span><span class="card-meta-sep"></span><span id="eat-time" class="card-meta-thr">耗时</span></div>
-      </article>
-    </section>
-    <div class="draw-actions"><button id="eat-draw-btn" class="draw-btn"><span class="draw-btn-ico">✧</span> 决定吃啥</button>
-      <button id="eat-fav-btn" class="round-btn" title="收藏" aria-label="收藏">♡</button></div>
-    <p class="draw-hint" id="eat-hint">今天 0 次 · 累计 0 次</p>
-    <section class="me-list-section"><div class="section-label"><span>我的想吃清单</span><span id="eat-fav-count" class="label-note">0 个</span></div>
-      <div id="eat-fav-list" class="me-list"></div></section>
-    <footer class="page-end"><span></span>好好吃饭 · 明天再说<span></span></footer>
-  </main>
 
   <!-- ============ 百宝箱页：金句 / 冷知识 / 每日一问，沿用同一抽卡内核 ============ -->
   <main id="page-tool" class="page" style="display:none">
@@ -208,7 +147,7 @@
       <div class="hero-stamp left"><span>LITTLE TOOLBOX</span><i></i><span>顺手一格</span></div>
       <p class="hero-kicker">MORE LITTLE CARDS</p>
       <h1 class="hero-title">口袋里的<em>百宝箱</em></h1>
-      <p class="me-sub">同一个内核，换几种内容。抽一句金句、一条冷知识，或者一个问题。</p>
+      <p class="me-sub">同一个内核，五种内容：四级单词、今天吃啥、金句、冷知识、每日一问。</p>
     </section>
 
     <div class="tool-switch" id="tool-switch" aria-label="选择小工具"></div>
@@ -231,10 +170,6 @@
       <button id="tool-fav-btn" class="round-btn" title="收进口袋" aria-label="收藏">♡</button></div>
     <p class="draw-hint" id="tool-hint">今天 0 张 · 口袋 0 张</p>
 
-    <div class="tool-links">
-      <button id="tool-goto-word" class="tool-link">文 <b>去单词卡</b> ›</button>
-      <button id="tool-goto-eat" class="tool-link">食 <b>去吃啥卡</b> ›</button>
-    </div>
 
     <section class="me-list-section"><div class="section-label"><span id="tool-fav-label">我的金句口袋</span><span id="tool-fav-count" class="label-note">0 张</span></div>
       <div id="tool-fav-list" class="me-list"></div></section>
@@ -268,21 +203,14 @@
         <div id="d-tags" class="card-tags"></div>
         <div class="sheet-meta"><span id="d-time">⏱ —</span><span class="sheet-meta-sep"></span><span id="d-threshold">零门槛</span></div>
         <div id="d-source" class="sheet-source" style="display:none"></div>
-        <div class="sheet-block">
-          <h3 class="sheet-h3"><span class="sheet-h3-num">01</span>怎么做</h3>
+        <!-- 正文：一整段连贯的长文，不再拆「怎么做 / 从哪儿开始」 -->
+        <div class="sheet-body">
           <p id="d-detail" class="sheet-detail">详细内容</p>
           <!-- 内嵌即时内容：点开就有一首诗 / 一段原文 / 一张图可看 -->
           <div id="d-payload" class="payload-box" style="display:none">
             <div class="payload-head"><span id="pl-kind" class="payload-kind">原文</span><span id="pl-work" class="payload-work">作品</span></div>
             <div id="pl-body" class="payload-body"></div>
             <p id="pl-guide" class="payload-guide"></p>
-          </div>
-        </div>
-        <div class="sheet-block">
-          <h3 class="sheet-h3"><span class="sheet-h3-num">02</span>从哪儿开始</h3>
-          <div class="entry-box">
-            <p id="d-entry" class="entry-text">入口</p>
-            <button id="entry-copy" class="btn-outline-sm">复制入口文字</button>
           </div>
         </div>
       </div>
@@ -306,8 +234,6 @@
   <!-- ============ 底部导航 ============ -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-page="explore"><span>✦</span>探索</button>
-    <button class="nav-item" data-page="word"><span>文</span>单词</button>
-    <button class="nav-item" data-page="eat"><span>食</span>吃啥</button>
     <button class="nav-item" data-page="tool"><span>◇</span>百宝</button>
     <button class="nav-item" data-page="me"><span>◉</span>我的</button>
   </nav>

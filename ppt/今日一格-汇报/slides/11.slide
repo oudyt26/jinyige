@@ -7,10 +7,10 @@
   <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, flexDirection: 'column', gap: 16 }}>
   <Table style={{ width: 1160, height: 330 }} defaultTextStyle={{ fontSize: 17, color: '#1A2230' }} defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }} cells={[[{ text: "验证项", textStyle: { bold: true, color: "#ffffff" }, cellStyle: { background: { color: "#1E4FA8" } } }, { text: "方法", textStyle: { bold: true, color: "#ffffff" }, cellStyle: { background: { color: "#1E4FA8" } } }, { text: "结果", textStyle: { bold: true, color: "#ffffff" }, cellStyle: { background: { color: "#1E4FA8" } } }],
 ["JS 语法", "node --check app.js", "通过"],
-["数据一致性", "三处数据源条数比对", "均 563 条"],
-["6 个分类池", "按 bucket 计数", "563/99/199/93/152/20"],
+["数据一致性", "三处数据源条数比对", "均 685 条"],
+["6 个分类池", "按 bucket 计数", "685/99/122/102/222/140"],
 ["390px 布局", "CDP 真机视口逐页截图", "六页无滚动、无重叠"],
-["五栏内核模块", "实测抽卡、详情、收藏", "40/36/30/30/30 条正常"],
+["百宝箱五格", "实测抽卡、详情、收藏", "40/36/30/30/30 条正常"],
 ["AI 总结降级", "不填接口地址", "本地模板正常"],
 ["主题持久化", "切换后刷新", "5 套均保持"]]} />
   <Box style={{ width: 1160, height: 104, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}>

@@ -69,7 +69,7 @@ git config user.email "你注册GitHub用的邮箱"
 
 ```
 git add .
-git commit -m "今日一格：563张探索卡 + 6新分类 + 五栏内核模块 + 玻璃UI + AI总结"
+git commit -m "今日一格：685张探索卡 + 6新分类重做 + 百宝箱五格 + 玻璃UI + AI总结"
 ```
 
 看到一大堆 `create mode 100644 ...` 就说明提交成功了。
@@ -150,7 +150,7 @@ git push
 ## 提交前 checklist
 
 - [ ] 仓库里有：`index.html`、`style.css`、`app.js`、`data.js`
-- [ ] 有 `data/explorations.json`（563 条数据）、`mini_data.js` 和 `README.md`
+- [ ] 有 `data/explorations.json`（685 条数据）、`mini_data.js` 和 `README.md`
 - [ ] `今日一格-单文件版.html` 也在（双击演示用）
 - [ ] 报告里写了 GitHub 仓库地址
 - [ ] （可选）Pages 在线预览链接可用

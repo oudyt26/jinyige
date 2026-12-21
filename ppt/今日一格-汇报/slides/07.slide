@@ -7,11 +7,11 @@
   <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, flexDirection: 'row', gap: 24 }}><Box style={{ width: 560, height: 450, padding: 24, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, justifyContent: 'space-between' }}>
   <Box><Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>平台一手 · 91 张</Text><Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.45 }}>抖音 32 / 小红书 29 / 知乎 30；提示词取素材，我负责去重补字段。</Text><Text style={{ fontSize: 14, color: '#4A5568' }}>sourceLevel: platform-ai</Text></Box>
   <Box><Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>公开标签检索 · 12 张</Text><Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.45 }}>观鸟、Color Walk、邪修美食、拼豆；来自公开新闻与教程页。</Text><Text style={{ fontSize: 14, color: '#4A5568' }}>sourceLevel: tag-web-open</Text></Box>
-  <Box><Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>自建 + v4 扩充 · 117 张</Text><Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.45 }}>36 张点名方向卡 + 81 张“喜闻乐见”扩充（热门剧游、城市、AI 通识、跨学科）。</Text><Text style={{ fontSize: 14, color: '#4A5568' }}>sourceLevel: self-curated / self-curated-v4</Text></Box>
+  <Box><Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8' }}>自建 + v4/v5 扩充 · 239 张</Text><Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.45 }}>36 张点名方向卡 + 81 张 v4 扩充 + 122 张 v5 精编（人间生活方式、安全工程、短彩蛋）。</Text><Text style={{ fontSize: 14, color: '#4A5568' }}>sourceLevel: self-curated / self-curated-v4 / v5-curated</Text></Box>
 </Box><Box style={{ width: 576, height: 450, padding: 24, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}>
   <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>freq 权重：有意思的更常出现</Text>
   <Box style={{ height: 16 }} />
-  <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.55 }}>5：新卡、低门槛、有画面（1 张）<br />4：城市/生物/摄影/手工/烹饪/电影/音乐（110 张）<br />3：身体、生活、社会、历史、语言（199 张）<br />2：安静知识与深度内容（223 张）<br />1：诗词、考据、长耗时、需工具（30 张）</Text>
+  <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.55 }}>5：新卡、低门槛、有画面（少量）<br />4：城市/生物/摄影/手工/烹饪/电影/音乐（约 110 张）<br />3：身体、生活、社会、历史、语言（约 200 张）<br />2：安静知识与深度内容（约 340 张）<br />1：诗词、考据、长耗时、需工具（约 30 张）</Text>
   <Box style={{ height: 16 }} />
   <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.5 }}>深度卡不会被删除，只是出现频率更低。</Text>
 </Box></Box></Box>

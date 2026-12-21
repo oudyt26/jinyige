@@ -697,16 +697,12 @@ body[data-theme="night"] .me-head::before{opacity:.7}
 .sheet-meta{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:11px;color:var(--faint)}
 .sheet-meta-sep{width:2px;height:2px;border-radius:50%;background:var(--faint);opacity:.6}
 .sheet-divider{display:none}
-.sheet-block{margin-top:20px;padding-top:16px;border-top:1px solid var(--glass-border)}
-.sheet-h3{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:15px;
-  color:var(--ink);font-weight:600;margin:0 0 12px;letter-spacing:.5px}
-.sheet-h3-num{font-family:inherit;font-size:10px;color:var(--accent);
-  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--glass-border));
-  border-radius:6px;padding:1px 5px;font-weight:600}
-.sheet-detail{font-size:14px;line-height:1.95;color:var(--ink)}
-.entry-box{margin-top:0}
-.entry-label{display:none}
-.entry-text{font-size:13px;color:var(--ink2);line-height:1.6;margin:0 0 12px}
+/* 正文：一整段连贯长文，弱化分区、突出内容本身 */
+.sheet-body{margin-top:18px;padding-top:18px;border-top:1px solid var(--glass-border)}
+.sheet-detail{font-size:14.5px;line-height:2.05;color:var(--ink);white-space:pre-line;
+  letter-spacing:.2px}
+/* 仅探索卡详情隐藏分区标题；mini 弹层（单词/百宝）保留自己的小标题 */
+#detail-overlay .sheet-h3{display:none}
 
 @media(max-width:380px){
   .ch-pill-name{font-size:9px}
@@ -771,4 +767,22 @@ body[data-theme="night"] .me-head::before{opacity:.7}
   .tool-tab-ico{font-size:12px}
   .tool-title{font-size:20px}
   .tool-title.quote-text{font-size:17px}
+}
+
+/* ==========================================================
+   v5：百宝箱五格（四级词 / 吃啥 / 金句 / 冷知识 / 每日一问）
+   ========================================================== */
+.tool-switch{gap:5px}
+.tool-tab{flex-direction:column;gap:3px;padding:9px 2px;min-height:52px}
+.tool-tab-ico{font-size:16px}
+.tool-tab-name{font-size:10px;max-width:100%}
+.tool-title.word-text{font-family:Georgia,"Times New Roman",serif;font-size:40px;
+  line-height:1.12;color:var(--accent);font-weight:700;letter-spacing:.5px;word-break:break-word}
+.tool-title.eat-text{font-size:26px;line-height:1.35;color:var(--ink)}
+@media(max-width:360px){
+  .tool-tab{min-height:48px;padding:7px 1px}
+  .tool-tab-ico{font-size:14px}
+  .tool-tab-name{font-size:9px}
+  .tool-title.word-text{font-size:34px}
+  .tool-title.eat-text{font-size:23px}
 }

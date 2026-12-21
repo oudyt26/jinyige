@@ -6,7 +6,7 @@
   <Box style={{ height: 24 }} />
   <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, flexDirection: 'column', gap: 20 }}>
   <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-    <Box style={{ width: 250, height: 130, padding: 18, background: '#E8EFF8', borderRadius: 8 }}><Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1E4FA8' }}>1. 频道过滤</Text><Text style={{ fontSize: 19, color: '#1A2230' }}>先按 bucket 取候选池，兼容标签</Text></Box>
+    <Box style={{ width: 250, height: 130, padding: 18, background: '#E8EFF8', borderRadius: 8 }}><Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1E4FA8' }}>1. 频道过滤</Text><Text style={{ fontSize: 19, color: '#1A2230' }}>按 profileTags 取候选池</Text></Box>
     <Text style={{ fontSize: 34, color: '#3D7BD9' }}>-></Text>
     <Box style={{ width: 250, height: 130, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1E4FA8' }}>2. 去重窗口</Text><Text style={{ fontSize: 19, color: '#1A2230' }}>排除最近 40 条 id</Text></Box>
     <Text style={{ fontSize: 34, color: '#3D7BD9' }}>-></Text>

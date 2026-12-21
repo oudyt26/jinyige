@@ -14,7 +14,7 @@
       <Text style={{ fontSize: 16, color: '#4A5568' }}>机制 02</Text>
     </Box><Box style={{ width: 370, height: 450, padding: 24, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, justifyContent: 'space-between' }}>
       <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1.25, eaFontFamily: 'Microsoft YaHei' }}>理念三 · 一格内核复用</Text>
-      <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>随机抽一张、避开最近、收进口袋、只存本机——同一内核迁移到单词卡、吃什么卡与百宝箱三格，从单一工具变成可扩展的方法。</Text>
+      <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.5 }}>随机抽一张、避开最近、收进口袋、只存本机——同一内核装进百宝箱五格：四级词 / 吃啥 / 金句 / 冷知识 / 每日一问，从单一工具变成可扩展的方法。</Text>
       <Text style={{ fontSize: 16, color: '#4A5568' }}>机制 03</Text>
     </Box></Box></Box>
   <Box style={{ height: 12 }} />

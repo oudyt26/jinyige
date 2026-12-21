@@ -6,16 +6,16 @@
   <Box style={{ height: 24 }} />
   <Box style={{ height: 450, width: 1160 }}><Box style={{ width: 1160, height: 450, flexDirection: 'column', gap: 22 }}>
   <Box style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-    <Text style={{ fontSize: 96, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei', lineHeight: 1 }}>563</Text>
+    <Text style={{ fontSize: 96, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei', lineHeight: 1 }}>685</Text>
     <Text style={{ fontSize: 22, color: '#4A5568' }}>张探索卡 / 60 个类目 / 270 个领域标签 / 116 条内嵌内容</Text>
   </Box>
   <Box style={{ flexDirection: 'row', gap: 14 }}>
-    <Box style={{ width: 176, height: 120, padding: 16, background: '#E8EFF8', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>漫游·全部</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#0E3F8C' }}>563</Text></Box>
+    <Box style={{ width: 176, height: 120, padding: 16, background: '#E8EFF8', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }} >漫游·全部</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#0E3F8C' }}>685</Text></Box>
     <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>沉浸</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>99</Text></Box>
-    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>人间</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>199</Text></Box>
-    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>远方</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>93</Text></Box>
-    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>开眼</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>152</Text></Box>
-    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>彩蛋</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>20</Text></Box>
+    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>人间</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>122</Text></Box>
+    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>远方</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>102</Text></Box>
+    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>开眼</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>222</Text></Box>
+    <Box style={{ width: 176, height: 120, padding: 16, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}><Text style={{ fontSize: 22, color: '#1E4FA8', fontWeight: 'bold' }}>彩蛋</Text><Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1A2230' }}>140</Text></Box>
   </Box>
   <Box style={{ width: 1160, height: 130, padding: 20, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8 }}>
     <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.55 }}>六个新分类固定顺序、一行铺开、不随机换批：「漫游」全池默认；「沉浸」小说影剧steam；「人间」vlog生活；「远方」旅游地点；「开眼」知识（安全工程+跨学科）；「彩蛋」其余有意思的。一卡只归一个 bucket。</Text>

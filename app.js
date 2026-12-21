@@ -172,16 +172,15 @@ function showDetail(item){
   $('d-no').textContent='NO. '+item.id.replace('E','');
   $('d-time').textContent='⏱ '+item.duration;
   $('d-threshold').textContent=item.threshold;
-  $('d-detail').textContent=item.detail;
-  $('d-entry').textContent=item.entry;
+  // 正文：detail 已是完整长文；entry 作为末尾一句轻声延伸，不再单列「从哪儿开始」+复制按钮
+  var body=item.detail||'';
+  if(item.entry){ body += '\n\n↳ 想动手时：'+item.entry.replace(/^去\s*/,''); }
+  $('d-detail').textContent=body;
+  // 来源：只展示体面的「平台一手」，自建/二手等内部标记不再露给用户
   var src=$('d-source');
   if(item.sourceLevel==='platform-ai'){
-    src.innerHTML='<b>平台一手</b> '+esc(item.platform||'平台内 AI')+' · '+esc(item.source||'');
+    src.innerHTML='<b>素材来源</b> '+esc(item.platform||'平台内 AI')+' 一手素材';
     src.className='sheet-source platform';
-    src.style.display='block';
-  }else if(item.source||item.sourceLevel){
-    src.innerHTML='<b>公开参考</b> '+esc(item.source||item.sourceLevel);
-    src.className='sheet-source';
     src.style.display='block';
   }else{ src.style.display='none'; }
   // 内嵌即时内容：点开就能读到一整首诗 / 一段原文 / 一幅画的说明
@@ -466,6 +465,12 @@ function closeMini(){ $('mini-overlay').style.display='none'; }
       随机 + 去重窗口 + 收藏 + 当日计数 + localStorage
    ============================================================ */
 var TOOL_MODULES = {
+  word:   {key:'word', label:'四级词', icon:'文', cat:'四级词',
+           data:(MINI.words||[]), favLabel:'我的单词口袋',
+           recent:LS.wordRecent, fav:LS.wordFav, today:'jinyige_word_today_v1'},
+  eat:    {key:'eat', label:'吃啥', icon:'食', cat:'今天吃啥',
+           data:(MINI.eats||[]), favLabel:'我的想吃清单',
+           recent:LS.eatRecent, fav:LS.eatFav, today:'jinyige_eat_today_v1'},
   quote:  {key:'quote', label:'金句', icon:'“', cat:'金句',
            data:(MINI.quotes||[]), favLabel:'我的金句口袋',
            recent:'jinyige_tool_quote_recent_v1', fav:'jinyige_tool_quote_fav_v1', today:'jinyige_tool_quote_today_v1'},
@@ -518,7 +523,21 @@ function drawTool(){
   var c=$('tool-card'); c.style.display='flex';
   c.classList.remove('refresh'); void c.offsetWidth; c.classList.add('refresh');
   var title=$('tool-title');
-  if(cfg.key==='quote'){
+  if(cfg.key==='word'){
+    $('tool-no').textContent='NO. '+it.id.replace('W','');
+    $('tool-cat').textContent=it.pos+' · '+it.level;
+    title.className='tool-title word-text'; title.textContent=it.term;
+    $('tool-summary').textContent=it.phonetic+'  '+it.meaning;
+    $('tool-meta1').textContent='CET-4 四级词';
+    $('tool-meta2').textContent='一天一词';
+  }else if(cfg.key==='eat'){
+    $('tool-no').textContent='NO. '+it.id.replace('F','');
+    $('tool-cat').textContent=it.meal;
+    title.className='tool-title eat-text'; title.textContent=it.title;
+    $('tool-summary').textContent=it.where;
+    $('tool-meta1').textContent='￥ '+it.cost;
+    $('tool-meta2').textContent=it.time;
+  }else if(cfg.key==='quote'){
     $('tool-no').textContent='NO. '+it.id.replace('Q','');
     $('tool-cat').textContent=it.who;
     title.className='tool-title quote-text'; title.textContent=it.text;
@@ -559,8 +578,12 @@ function renderToolFav(){
   if(!arr.length){ box.innerHTML='<div class="empty-tip">抽到喜欢的，点 ♡ 收进口袋</div>'; return; }
   arr.forEach(function(id){
     var w=cfg.data.filter(function(x){ return x.id===id; })[0]; if(!w) return;
-    var main=cfg.key==='quote'?w.text:(cfg.key==='fact'?w.title:w.q);
-    var sub=cfg.key==='quote'?(w.who+' · '+w.work):(cfg.key==='fact'?w.body.slice(0,30)+'…':'写下来，就是今天的答案');
+    var main,sub;
+    if(cfg.key==='word'){ main=w.term+' '+w.pos; sub=w.meaning; }
+    else if(cfg.key==='eat'){ main=w.title; sub=w.meal+' · ￥'+w.cost; }
+    else if(cfg.key==='quote'){ main=w.text; sub=w.who+' · '+w.work; }
+    else if(cfg.key==='fact'){ main=w.title; sub=w.body.slice(0,30)+'…'; }
+    else { main=w.q; sub='写下来，就是今天的答案'; }
     var el=document.createElement('div'); el.className='me-item';
     el.innerHTML='<span class="mi-idx">'+esc(cfg.icon)+'</span><div class="mi-body"><div class="mi-title">'+esc(main)+'</div><div class="mi-meta">'+esc(sub)+'</div></div><span class="mi-del">›</span>';
     el.onclick=function(){ toolCur=w; showToolMini(); };
@@ -571,7 +594,20 @@ function showToolMini(){
   if(!toolCur) return;
   var cfg=toolCfg(), it=toolCur;
   miniCtx='tool'; miniCur=it;
-  if(cfg.key==='quote'){
+  if(cfg.key==='word'){
+    $('mini-cat').textContent=it.pos+' · '+it.level;
+    $('mini-no').textContent='NO. '+it.id.replace('W','');
+    $('mini-title').textContent=it.term; $('mini-summary').textContent=it.phonetic+' '+it.meaning;
+    $('mini-h3-text').textContent='记法与例句';
+    $('mini-detail').textContent=it.detail+'\n\n试着用今天这个词写一句话：'+it.tip;
+  }else if(cfg.key==='eat'){
+    $('mini-cat').textContent=it.meal;
+    $('mini-no').textContent='NO. '+it.id.replace('F','');
+    $('mini-title').textContent=it.title;
+    $('mini-summary').textContent=it.where+' · ￥'+it.cost+' · '+it.time;
+    $('mini-h3-text').textContent='怎么点';
+    $('mini-detail').textContent=it.detail+'\n\n小提示：'+it.tip;
+  }else if(cfg.key==='quote'){
     $('mini-cat').textContent=it.who;
     $('mini-no').textContent='NO. '+it.id.replace('Q','');
     $('mini-title').textContent=it.work;
@@ -604,15 +640,11 @@ function showToolMini(){
 function go(page){
   state.page=page;
   $('page-explore').style.display = page==='explore'?'block':'none';
-  $('page-word').style.display = page==='word'?'block':'none';
-  $('page-eat').style.display = page==='eat'?'block':'none';
   $('page-tool').style.display = page==='tool'?'block':'none';
   $('page-me').style.display = page==='me'?'block':'none';
   document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.dataset.page===page); });
   window.scrollTo(0,0);
   if(page==='me') renderMe();
-  if(page==='word'){ renderWordFav(); $('word-hint').textContent='今天抽了 '+wordToday()+' 个 · 口袋 '+load(LS.wordFav,[]).length+' 个'; }
-  if(page==='eat'){ renderEatFav(); $('eat-hint').textContent='今天抽了 '+eatToday()+' 次 · 想吃清单 '+load(LS.eatFav,[]).length+' 个'; }
   if(page==='tool'){
     renderToolSwitch(); renderToolFav();
     var cfg=toolCfg();
@@ -649,30 +681,13 @@ function bind(){
     if(i>-1){ d.splice(i,1); toast('已取消「做过」'); } else { d.push(id); toast('已记下，你做过啦'); }
     save(LS.done,d); $('d-done').textContent = i>-1?'✓ 我试过了':'✓ 已记下'; renderStats();
   };
-  $('entry-copy').onclick=function(){
-    var t=$('d-entry').textContent;
-    if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('入口已复制');}).catch(function(){toast('复制失败，请手动选择');});
-    else toast('请手动选择文字复制');
-  };
   document.querySelectorAll('.nav-item').forEach(function(b){ b.onclick=function(){ go(b.dataset.page); }; });
   document.querySelector('.brand').onclick=function(){ go('explore'); };
-  // 单词卡
-  $('word-draw-btn').onclick=drawWord;
-  $('word-placeholder').onclick=drawWord;
-  $('word-card').onclick=function(){ if(miniCur) showMini('word',miniCur); };
-  $('word-fav-btn').onclick=function(){ if(!miniCur){toast('先抽一个词吧');return;} miniToggleFav('word',miniCur.id); };
-  // 吃什么卡
-  $('eat-draw-btn').onclick=drawEat;
-  $('eat-placeholder').onclick=drawEat;
-  $('eat-card').onclick=function(){ if(miniCur) showMini('eat',miniCur); };
-  $('eat-fav-btn').onclick=function(){ if(!miniCur){toast('先抽一张饭卡吧');return;} miniToggleFav('eat',miniCur.id); };
-  // 百宝箱
+  // 百宝箱（含四级词 / 吃啥 / 金句 / 冷知识 / 每日一问 五格）
   $('tool-draw-btn').onclick=drawTool;
   $('tool-placeholder').onclick=drawTool;
   $('tool-card').onclick=function(){ if(toolCur) showToolMini(); };
   $('tool-fav-btn').onclick=function(){ if(!toolCur){toast('先抽一张小卡吧');return;} miniToggleFav('tool',toolCur.id); };
-  $('tool-goto-word').onclick=function(){ go('word'); };
-  $('tool-goto-eat').onclick=function(){ go('eat'); };
   renderToolSwitch();
   // 迷你详情
   $('mini-close').onclick=closeMini;

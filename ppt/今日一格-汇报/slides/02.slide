@@ -14,7 +14,7 @@
       <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>02</Text>
       <Box style={{ width: 430 }}>
         <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>功能与数据</Text>
-        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>6 个新分类、563 张卡、五栏内核复用模块</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>6 个新分类重做、685 张卡、百宝箱五格内核复用</Text>
       </Box>
     </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
       <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>03</Text>
@@ -26,7 +26,7 @@
       <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>04</Text>
       <Box style={{ width: 430 }}>
         <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A2230' }}>AI 协作过程</Text>
-        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>7 轮关键交互，含分类重构、v4 扩充与 UI 较真</Text>
+        <Text style={{ fontSize: 18, color: '#4A5568', lineHeight: 1.4 }}>8 轮关键交互，含分类重做、百宝箱整合与详情 UI 打磨</Text>
       </Box>
     </Box><Box style={{ width: 560, height: 120, padding: 18, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 18 }}>
       <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#1E4FA8', eaFontFamily: 'Microsoft YaHei' }}>05</Text>
