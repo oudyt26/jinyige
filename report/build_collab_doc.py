@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """把 AI协作过程记录.md 转成可提交的 docx"""
+import re
 from pathlib import Path
 from docx import Document
-from docx.shared import Pt, Cm
+from docx.shared import Pt, Cm, RGBColor
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 
@@ -23,6 +24,25 @@ for sec in doc.sections:
 def cn(run, font='宋体'):
     run.font.name = font
     run._element.rPr.rFonts.set(qn('w:eastAsia'), font)
+
+def add_inline(p, text, size=10.5, color=None):
+    """解析 **加粗** 与 `行内代码`，避免 Markdown 符号残留到 Word"""
+    for part in re.split(r'(\*\*[^*]+\*\*|`[^`]+`)', text):
+        if not part:
+            continue
+        bold = part.startswith('**') and part.endswith('**')
+        code = part.startswith('`') and part.endswith('`')
+        if bold or code:
+            part = part[2:-2] if bold else part[1:-1]
+        r = p.add_run(part)
+        r.bold = bold
+        r.font.size = Pt(9 if code else size)
+        if code:
+            r.font.name = 'Consolas'
+        if color is not None:
+            r.font.color.rgb = RGBColor(color, color, color)
+        cn(r, 'Consolas' if code else '宋体')
+
 
 def add_table(rows):
     cells = [[c.strip() for c in r.strip().strip('|').split('|')] for r in rows]
@@ -61,11 +81,15 @@ while i < len(lines):
     elif line.startswith('# '):
         p = doc.add_heading(line[2:], 1)
     elif line.startswith('> '):
-        p = doc.add_paragraph(); r = p.add_run(line[2:]); r.italic = True; r.font.size = Pt(9); cn(r)
+        p = doc.add_paragraph()
+        p.paragraph_format.left_indent = Cm(0.8)
+        add_inline(p, line[2:], size=9.5, color=0x44)
     elif line.startswith('- '):
-        p = doc.add_paragraph(style='List Bullet'); r = p.add_run(line[2:]); cn(r)
+        p = doc.add_paragraph(style='List Bullet')
+        add_inline(p, line[2:])
     else:
-        p = doc.add_paragraph(); r = p.add_run(line); cn(r)
+        p = doc.add_paragraph()
+        add_inline(p, line)
     if line.startswith('#'):
         for r in p.runs: cn(r, '黑体')
     i += 1

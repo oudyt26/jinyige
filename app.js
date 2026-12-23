@@ -7,6 +7,7 @@ var LS = {
   history: 'jinyige_history_v1',   // [{id,time}] 点击记录
   fav:     'jinyige_fav_v1',       // [id] 收藏
   done:    'jinyige_done_v1',      // [id] 做过
+  doneNotes:'jinyige_done_notes_v1',// {id:{note,time}} 做过时写的文字
   api:     'jinyige_api_v1',       // AI 接口地址
   theme:   'jinyige_theme_v2',
   recent:  'jinyige_recent_v1',    // 最近抽过的 id（去重窗口）
@@ -28,6 +29,72 @@ function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+
 function fmtTime(ts){ var d=new Date(ts); return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._t); t._t=setTimeout(function(){t.style.display='none';},1800); }
 function byId(id){ for(var i=0;i<ALL.length;i++) if(ALL[i].id===id) return ALL[i]; return null; }
+/* 标签统一取数组：部分早期/自建卡的 tags 被写成空格分隔的字符串，避免 .forEach 抛错 */
+function tagsOf(it){
+  if(!it) return [];
+  var v=it.profileTags||it.tags;
+  if(Array.isArray(v)) return v;
+  if(typeof v==='string') return v.split(/\s+/).filter(Boolean);
+  return [];
+}
+
+/* ---------- 首页唯一的一行：自动刷新，句句贴着设计理念 ---------- */
+var HERO_LINES = [
+  '把「改天」改成「今天」。',
+  '这里不猜你喜欢什么，只给你一次没预谋的遇见。',
+  '一天太长，一格刚好。',
+  '不做算法喜欢的你，做此刻想动的你。',
+  '低精度，高意外；少一点推荐，多一点碰到。',
+  '小事做完了，今天就不算白过。',
+  '不是找事做，是给自己一个开始的借口。',
+  '365 天不是重复出来的，是一格一格过出来的。',
+  '别急着成为谁，先把今天过成自己的。',
+  '点开一格，给重复的日子留一道缝。',
+  '随机不是随便，是把选择权还给此刻。',
+  '从「看看」到「做过」，中间只差一张卡。'
+];
+/* 三个页面各有一行自动刷新的话，都贴着设计理念 */
+var PAGE_LINES = {
+  'hero-line': HERO_LINES,
+  'tool-line': [
+    '同一个内核，换几种内容。',
+    '顺手的东西，不必占地方。',
+    '一天一词、一问、一句，攒着就成了你的一部分。',
+    '工具不追你，需要时它就在口袋里。',
+    '把大目标拆成一小格，今天就能开始。',
+    '记一个词，是给未来的自己留一把钥匙。',
+    '吃饭这件小事，也值得认真选一次。',
+    '冷知识不冷，只是没人替你讲过。',
+    '问自己一个问题，比刷十条推送有用。',
+    '百宝箱不大，装的都是能带走的东西。'
+  ],
+  'me-line': [
+    '你点过的每张卡，都算数。',
+    '这里不给你打分，只替你记着。',
+    '做过的事，比看过的事更不容易忘。',
+    '写下那句话，今天就有了形状。',
+    '喜欢什么不用说，记录会替你说。',
+    '一格一格攒着，日子就不是重复的。',
+    '画像不是标签，是你走过的路。',
+    '慢一点没关系，攒够了自然会看见。',
+    '你的格子，只有你自己能填满。',
+    '回看的时候，你会发现自己变了。'
+  ]
+};
+var lineIdx = {};
+Object.keys(PAGE_LINES).forEach(function(k){ lineIdx[k]=Math.floor(Math.random()*PAGE_LINES[k].length); });
+function heroLineStep(){
+  Object.keys(PAGE_LINES).forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.classList.add('fade');
+    setTimeout(function(){
+      var arr=PAGE_LINES[id];
+      lineIdx[id]=(lineIdx[id]+1+Math.floor(Math.random()*3))%arr.length;
+      el.textContent=arr[lineIdx[id]];
+      el.classList.remove('fade');
+    },420);
+  });
+}
 
 /* ---------- 随机抽取：去重窗口 + 标签频道过滤 ---------- */
 function channelByKey(key){
@@ -42,7 +109,7 @@ function poolFor(key){
   // 兼容旧数据：按标签过滤
   var ch=channelByKey(key), tags=ch.tags||[];
   return ALL.filter(function(it){
-    return (it.profileTags||[]).some(function(t){ return tags.indexOf(t)>-1; });
+    return tagsOf(it).some(function(t){ return tags.indexOf(t)>-1; });
   });
 }
 function weightedPick(pool, recent){
@@ -72,7 +139,16 @@ function pickRandom(){
   save(LS.recent,recent);
   return item;
 }
-/* 频道：一行胶囊，固定顺序。第一个「无所事事」含全部卡，后面为目的导向频道 */
+/* 频道图标：与底部导航、设置行同一套线性 SVG，不依赖字符字体 */
+var CH_ICONS={
+  all:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m14.8 9.2-1.9 3.7-3.7 1.9 1.9-3.7 3.7-1.9Z"/></svg>',
+  story:'<svg viewBox="0 0 24 24"><path d="M12 6.5c-2-1.4-4.8-1.8-7.5-1v11c2.7-.8 5.5-.4 7.5 1 2-1.4 4.8-1.8 7.5-1v-11c-2.7-.8-5.5-.4-7.5 1Z"/><path d="M12 6.5v11"/></svg>',
+  life: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>',
+  place:'<svg viewBox="0 0 24 24"><path d="M12 20.5s6.5-5.6 6.5-10.4a6.5 6.5 0 1 0-13 0C5.5 14.9 12 20.5 12 20.5Z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+  know: '<svg viewBox="0 0 24 24"><path d="M3.5 12s3.2-5.5 8.5-5.5S20.5 12 20.5 12 17.3 17.5 12 17.5 3.5 12 3.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="m12 4 7 7-7 9-7-9 7-7Z"/><path d="M5 11h14"/></svg>'
+};
+/* 频道：一行胶囊，固定顺序。第一个「漫游」含全部卡，后面为目的导向频道 */
 function renderChannels(){
   var box=$('channel-list'); if(!box) return;
   box.innerHTML='';
@@ -80,7 +156,7 @@ function renderChannels(){
     var b=document.createElement('button');
     b.className='ch-pill'+(ch.key===state.channel?' active':'')+(ch.key==='all'?' all':'');
     b.dataset.ch=ch.key;
-    b.innerHTML='<span class="ch-pill-ico">'+esc(ch.icon)+'</span><span class="ch-pill-name">'+esc(ch.name)+'</span>';
+    b.innerHTML='<span class="ch-pill-ico">'+(CH_ICONS[ch.key]||esc(ch.icon))+'</span><span class="ch-pill-name">'+esc(ch.name)+'</span>';
     b.onclick=function(){ setChannel(ch.key); };
     box.appendChild(b);
   });
@@ -109,7 +185,7 @@ function showCard(item, refresh){
   $('card-summary').textContent=item.summary;
   $('card-threshold').textContent=item.threshold;
   var tags=$('card-tags'); tags.innerHTML='';
-  var topTags=(item.profileTags||item.tags||[]).slice(0,4);
+  var topTags=tagsOf(item).slice(0,4);
   topTags.forEach(function(t,idx){ var s=document.createElement('span'); s.className=idx===0?'tag-lead':''; s.textContent='#'+t; tags.appendChild(s); });
   updateFavBtn();
 }
@@ -160,6 +236,7 @@ function updateFavBtn(){
   if(!state.current) return;
   $('fav-btn').classList.toggle('faved', isFav(state.current.id));
   $('fav-btn').textContent = isFav(state.current.id) ? '♥' : '♡';
+  $('d-fav').classList.toggle('faved', isFav(state.current.id));
   $('d-fav').textContent = isFav(state.current.id) ? '♥ 已收下' : '♡ 收下这张';
 }
 
@@ -172,10 +249,8 @@ function showDetail(item){
   $('d-no').textContent='NO. '+item.id.replace('E','');
   $('d-time').textContent='⏱ '+item.duration;
   $('d-threshold').textContent=item.threshold;
-  // 正文：detail 已是完整长文；entry 作为末尾一句轻声延伸，不再单列「从哪儿开始」+复制按钮
-  var body=item.detail||'';
-  if(item.entry){ body += '\n\n↳ 想动手时：'+item.entry.replace(/^去\s*/,''); }
-  $('d-detail').textContent=body;
+  // 正文：只保留 detail 本身。不再追加「想动手时：…」，也不设任何分区标题
+  $('d-detail').textContent=item.detail||'';
   // 来源：只展示体面的「平台一手」，自建/二手等内部标记不再露给用户
   var src=$('d-source');
   if(item.sourceLevel==='platform-ai'){
@@ -195,22 +270,108 @@ function showDetail(item){
     pb.style.display='block';
   }else{ pb.style.display='none'; }
   var tags=$('d-tags'); tags.innerHTML='';
-  (item.profileTags||item.tags||[]).forEach(function(t){ var s=document.createElement('span'); s.textContent='#'+t; tags.appendChild(s); });
-  var done=load(LS.done,[]);
-  $('d-done').textContent = done.indexOf(item.id)>-1 ? '✓ 已记下' : '✓ 我试过了';
+  tagsOf(item).forEach(function(t){ var s=document.createElement('span'); s.textContent='#'+t; tags.appendChild(s); });
+  var done=load(LS.done,[]), isDone=done.indexOf(item.id)>-1;
+  $('d-done').textContent = isDone ? '✓ 已做过' : '✓ 我做过了';
+  $('d-done').classList.toggle('done',isDone);
+  // 做过时写下的那句话
+  var notes=load(LS.doneNotes,{}), rec=notes[item.id];
+  $('d-note-input').value = rec&&rec.note ? rec.note : '';
+  $('d-note-count').textContent = ($('d-note-input').value.length)+' / 140';
+  $('d-note-state').textContent = rec&&rec.note ? '已记下' : '选填';
+  $('d-note-box').style.display = isDone ? 'block' : 'none';
+  // 每次打开都把下滑位移归零
+  var sheet=$('detail-sheet'); sheet.style.transform=''; sheet.style.opacity='';
   updateFavBtn();
   $('detail-overlay').style.display='flex';
 }
-function closeDetail(){ $('detail-overlay').style.display='none'; }
+function closeDetail(){
+  $('detail-overlay').style.display='none';
+  var sheet=$('detail-sheet'); sheet.style.transform=''; sheet.style.opacity='';
+}
 
 /* ---------- 我的页 ---------- */
 function renderMe(){
-  renderProfile(); renderFavList(); renderHistoryList(); renderStats();
+  renderProfile(); renderFavList(); renderDoneList(); renderHistoryList(); renderStats();
+}
+/* 设置里的折叠栏：只有点开才展开，避免把整页撑成长列表 */
+function bindSetPanel(rowId, panelId, onOpen){
+  var row=$(rowId), panel=$(panelId);
+  if(!row||!panel) return;
+  row.onclick=function(){
+    var open=!panel.classList.contains('open');
+    panel.classList.toggle('open',open);
+    row.classList.toggle('expanded',open);
+    row.setAttribute('aria-expanded',open?'true':'false');
+    if(open && onOpen) onOpen();
+  };
+}
+function syncApiLabel(){
+  var v=load(LS.api,''), el=$('set-api-val');
+  if(el) el.textContent = v ? '已设置 · 点开可修改' : '未设置 · 用本地总结';
+}
+/* 个人记录备份：导出为 JSON，导入时覆盖本机记录 */
+function exportPersonalData(){
+  var keys=[LS.history,LS.fav,LS.done,LS.doneNotes,LS.recent,LS.wordFav,LS.eatFav,LS.wordRecent,LS.eatRecent];
+  Object.keys(TOOL_MODULES).forEach(function(k){ var m=TOOL_MODULES[k]; keys.push(m.fav,m.recent,m.today); });
+  var data={app:'今日一格',version:1,exportedAt:new Date().toISOString(),records:{}};
+  keys.forEach(function(k){
+    var v=localStorage.getItem(k);
+    if(v!==null){ try{ data.records[k]=JSON.parse(v); }catch(e){ data.records[k]=v; } }
+  });
+  data.records[LS.theme]=load(LS.theme,'paper');
+  data.records[LS.api]=load(LS.api,'');
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download='今日一格-个人记录-'+todayKey()+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  toast('已导出 '+Object.keys(data.records).length+' 项记录');
+}
+function importPersonalData(file){
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var obj=JSON.parse(String(reader.result||''));
+      if(!obj || !obj.records || typeof obj.records!=='object' || Array.isArray(obj.records)) throw new Error('bad');
+      var rec=obj.records;
+      [LS.history,LS.fav,LS.done,LS.recent].forEach(function(k){
+        if(k in rec && !Array.isArray(rec[k])) throw new Error('bad');
+      });
+      if(LS.doneNotes in rec && (typeof rec[LS.doneNotes]!=='object' || rec[LS.doneNotes]===null || Array.isArray(rec[LS.doneNotes]))) throw new Error('bad');
+      if(!confirm('导入会覆盖当前本机个人记录，确定继续？')) return;
+      Object.keys(rec).forEach(function(k){ localStorage.setItem(k, JSON.stringify(rec[k])); });
+      applyTheme(load(LS.theme,'paper'));
+      $('api-url').value=load(LS.api,''); syncApiLabel();
+      renderMe(); renderRecent(); renderStats();
+      try{ renderToolFav(); }catch(e){}
+      toast('已导入 '+Object.keys(rec).length+' 项记录');
+    }catch(e){ toast('导入失败：文件格式不对'); }
+  };
+  reader.onerror=function(){ toast('读取文件失败'); };
+  reader.readAsText(file,'utf-8');
+}
+/* 我做过的：把随手写的那句话一起呈现出来 */
+function renderDoneList(){
+  var d=load(LS.done,[]), notes=load(LS.doneNotes,{}), box=$('done-list');
+  $('done-count').textContent=d.length+' 条'; box.innerHTML='';
+  if(!d.length){ box.innerHTML='<div class="empty-tip">还没有标记做过，点开卡片试试「我做过了」</div>'; return; }
+  d.forEach(function(id){
+    var it=byId(id); if(!it) return;
+    var rec=notes[id], note=rec&&rec.note?rec.note:'';
+    var el=document.createElement('div'); el.className='me-item done-item';
+    el.innerHTML='<span class="mi-idx">✓</span><div class="mi-body"><div class="mi-title">'+esc(it.title)+'</div>'+
+      (note?'<div class="mi-note">“'+esc(note)+'”</div>':'<div class="mi-meta">'+esc(it.category)+' · 没写文字</div>')+
+      '</div><span class="mi-del">›</span>';
+    el.onclick=function(){ showDetail(it); };
+    box.appendChild(el);
+  });
 }
 function renderProfile(){
   var h=load(LS.history,[]), f=load(LS.fav,[]), freq={};
-  h.forEach(function(rec){ var it=byId(rec.id); if(!it) return; (it.profileTags||it.tags).forEach(function(t){ freq[t]=(freq[t]||0)+1; }); });
-  f.forEach(function(id){ var it=byId(id); if(it) (it.profileTags||it.tags).forEach(function(t){ freq[t]=(freq[t]||0)+2; }); });
+  h.forEach(function(rec){ var it=byId(rec.id); if(!it) return; tagsOf(it).forEach(function(t){ freq[t]=(freq[t]||0)+1; }); });
+  f.forEach(function(id){ var it=byId(id); if(it) tagsOf(it).forEach(function(t){ freq[t]=(freq[t]||0)+2; }); });
   var arr=Object.keys(freq).map(function(k){ return [k,freq[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,8);
   var box=$('profile-chart');
   if(!arr.length){ box.innerHTML='<div class="chart-empty">还没有数据，去抽几张卡片吧 ✦</div>'; return; }
@@ -232,6 +393,8 @@ function renderFavList(){
 function renderHistoryList(){
   var h=load(LS.history,[]), box=$('history-list');
   $('history-count').textContent=h.length+' 条'; box.innerHTML='';
+  var hv=$('set-history-val');
+  if(hv) hv.textContent=h.length+' 条 · '+(h.length?'点开查看':'还没有记录');
   if(!h.length){ box.innerHTML='<div class="empty-tip">还没有点击记录</div>'; return; }
   var seen={},n=0;
   h.forEach(function(rec){
@@ -255,13 +418,13 @@ function tagStats(){
   var h=load(LS.history,[]), f=load(LS.fav,[]), freq={}, total=0;
   h.concat(f.map(function(id){ return {id:id}; })).forEach(function(rec){
     var it=byId(rec.id); if(!it) return;
-    (it.profileTags||it.tags).forEach(function(t){ freq[t]=(freq[t]||0)+1; total++; });
+    tagsOf(it).forEach(function(t){ freq[t]=(freq[t]||0)+1; total++; });
   });
   return {freq:freq, total:total};
 }
 function localSummary(){
-  var h=load(LS.history,[]), f=load(LS.fav,[]), done=load(LS.done,[]);
-  if(!h.length){ return '你还没抽过卡。先随便抽一张，我就有东西可说了。'; }
+  var h=load(LS.history,[]), f=load(LS.fav,[]), done=load(LS.done,[]), notes=load(LS.doneNotes,{});
+  if(!h.length){ return '你还没抽过卡。\n\n先随便抽一张，我就有东西可说了。'; }
   var st=tagStats();
   var top=Object.keys(st.freq).sort(function(a,b){return st.freq[b]-st.freq[a];}).slice(0,3);
   var d1=top[0]||'某个说不清的方向', d2=top[1]||'别的什么', d3=top[2]||'偶发的念头';
@@ -269,36 +432,50 @@ function localSummary(){
     var out=[],seen={};
     ids.forEach(function(id){
       var it=byId(typeof id==='string'?id:id.id);
-      if(it&&!seen[it.id]){ seen[it.id]=1; out.push(it.title.replace(/^[读看听做查认找写一]^/g,'')); }
+      if(it&&!seen[it.id]){ seen[it.id]=1; out.push(it.title); }
     });
     return out.slice(0,n);
   }
-  var recentTitles=uniqTitles(h,3), favTitles=uniqTitles(f,2), doneTitles=uniqTitles(done,1);
+  var recentTitles=uniqTitles(h,2), favTitles=uniqTitles(f,1), doneTitles=uniqTitles(done,1);
   var hours={}; h.forEach(function(r){ var hr=new Date(r.time).getHours(); hours[hr]=(hours[hr]||0)+1; });
   var peak=Object.keys(hours).sort(function(a,b){return hours[b]-hours[a];})[0];
   var when=peak==null?'':(Number(peak)>=22||Number(peak)<6?'看起来你常在夜里给自己找事做。':
-    Number(peak)>=18?'你更像是在傍晚需要一点新东西。':Number(peak)<12?'你常常一早就开始翻。':'你多在白天抽空探索。');
-  // 具体语气：说“你点了什么”，不说“你被某领域吸引”
-  var out='最近你抽了 '+h.length+' 次。';
-  if(recentTitles.length) out+=when+'印象里你点过《'+recentTitles.join('》《')+'》。';
-  else out+=when+'。';
-  out+='最常出现的是「'+d1+'」';
-  if(top[1]) out+='，然后是「'+d2+'」';
-  if(top[2]) out+='，偶尔还会拐到「'+d3+'」';
-  out+='。';
-  if(favTitles.length) out+='你收下了《'+favTitles.join('》《')+'》，这几张大概是真合你胃口。';
-  else out+='目前还没有收藏，你更像是“点了才知道”的人。';
-  if(doneTitles.length) out+='你已经真的去做了《'+doneTitles[0]+'》，这比点开重要多了。';
+    Number(peak)>=18?'你更像在傍晚需要一点新东西。':Number(peak)<12?'你常常一早就开始翻。':'你多在白天抽空探索。');
+  // 分短段写：先说具体点过什么，再说偏好，再说亲手记下的话
+  var paras=[];
+  var first='最近你抽了 '+h.length+' 次。'+(when||'');
+  if(recentTitles.length) first+='印象里点过《'+recentTitles[0]+'》'+(recentTitles[1]?'，还有《'+recentTitles[1]+'》':'')+'。';
+  paras.push(first);
+
+  var second='最常碰到的是「'+d1+'」';
+  if(top[1]) second+='，其次是「'+d2+'」';
+  if(top[2]) second+='，偶尔也拐到「'+d3+'」';
+  second+='。'+(favTitles.length
+      ? '你收下了《'+favTitles[0]+'》，这张大概是真的合胃口。'
+      : '还没收藏过，你更像是「点了才知道」的人。');
+  paras.push(second);
+
+  var noteIds=Object.keys(notes).filter(function(id){ return notes[id]&&notes[id].note&&notes[id].note.trim(); });
+  if(noteIds.length){
+    var nid=noteIds[0], nit=byId(nid), txt=String(notes[nid].note).trim();
+    var line='你标记做过 '+done.length+' 件事，还写下「'+txt.slice(0,36)+(txt.length>36?'…':'')+'」';
+    if(nit) line+='（'+nit.title+'）';
+    paras.push(line+'。这句话比点开重要多了。');
+  }else if(doneTitles.length){
+    paras.push('你已经真的去做了《'+doneTitles[0]+'》，这比点开重要多了。');
+  }
+
   var mood=(top.indexOf('自然')>-1||top.indexOf('生物')>-1)?'可能只是想抬头看看活的东西':
            (top.indexOf('手工')>-1||top.indexOf('烹饪')>-1||top.indexOf('创作')>-1)?'大概想要一点能拿在手里的完成感':
            (top.indexOf('诗词')>-1||top.indexOf('散文')>-1||top.indexOf('小说')>-1)?'大概想被几句话轻轻接住':
            '像是想在重复的日子里，给自己开一扇小窗';
-  out+='把这些放在一起看，你'+mood+'。';
+  var last='把这些放在一起看，你'+mood+'。';
   var pool=ALL.filter(function(it){
-    return (it.profileTags||[]).indexOf(d1)>-1 && !h.some(function(r){return r.id===it.id;});
+    return tagsOf(it).indexOf(d1)>-1 && !h.some(function(r){return r.id===it.id;});
   });
-  if(pool.length){ var s=pool[Math.floor(Math.random()*pool.length)]; out+='下次可以试试《'+s.title+'》。'; }
-  return out;
+  if(pool.length){ var s=pool[Math.floor(Math.random()*pool.length)]; last+='下次可以试试《'+s.title+'》。'; }
+  paras.push(last);
+  return paras.join('\n\n');
 }
 function todayKeyOf(ts){ var d=new Date(ts); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function genSummary(){
@@ -306,11 +483,17 @@ function genSummary(){
   var api=$('api-url').value.trim();
   if(!api){ $('ai-mode').textContent='本地生成'; setTimeout(function(){ box.classList.remove('pending'); box.textContent=localSummary(); },500); return; }
   // 配置了接口则尝试网络调用，失败自动降级
-  var s=tagStats();
-  var body={ prompt:'根据一个大学生最近点击的探索卡标签频次 '+JSON.stringify(Object.entries(s.freq).sort(function(a,b){return b[1]-a[1];}).slice(0,8))+'，写一段150字左右、像朋友说话一样、有具体感的个人总结，中文。不要写“你被某领域吸引”，不要写系统腔。' };
+  var s=tagStats(), nt=load(LS.doneNotes,{});
+  var noteSamples=Object.keys(nt).filter(function(id){return nt[id]&&nt[id].note;}).slice(0,3).map(function(id){
+    var it=byId(id); return (it?it.title:'某件事')+'：'+nt[id].note;
+  });
+  var body={ prompt:'根据一个大学生最近点击的探索卡标签频次 '+JSON.stringify(Object.entries(s.freq).sort(function(a,b){return b[1]-a[1];}).slice(0,8))+'，以及他标记“做过了”时亲手写的话 '+JSON.stringify(noteSamples)+'，写一段个人总结，中文。要求：分 3 到 4 个短段，每段一两句，像朋友发消息一样自然；引用他点过的真实标题和亲手写的话；不要写“你被某领域吸引”，不要系统腔，不要用 Markdown 标记或列表。' };
   fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){ return r.text(); })
-    .then(function(t){ $('ai-mode').textContent='AI 生成'; box.classList.remove('pending'); box.textContent=t.slice(0,600)||localSummary(); })
+    .then(function(t){
+      var clean=String(t||'').replace(/\*\*/g,'').replace(/\r/g,'').trim().replace(/\n{3,}/g,'\n\n');
+      $('ai-mode').textContent='AI 生成'; box.classList.remove('pending'); box.textContent=clean.slice(0,600)||localSummary();
+    })
     .catch(function(){ $('ai-mode').textContent='已降级为本地'; box.classList.remove('pending'); box.textContent=localSummary(); toast('网络不可用，已用本地模板生成'); });
 }
 
@@ -474,7 +657,7 @@ var TOOL_MODULES = {
   quote:  {key:'quote', label:'金句', icon:'“', cat:'金句',
            data:(MINI.quotes||[]), favLabel:'我的金句口袋',
            recent:'jinyige_tool_quote_recent_v1', fav:'jinyige_tool_quote_fav_v1', today:'jinyige_tool_quote_today_v1'},
-  fact:   {key:'fact', label:'冷知识', icon:'✳', cat:'冷知识',
+  fact:   {key:'fact', label:'冷知识', icon:'◇', cat:'冷知识',
            data:(MINI.facts||[]), favLabel:'我的冷知识口袋',
            recent:'jinyige_tool_fact_recent_v1', fav:'jinyige_tool_fact_fav_v1', today:'jinyige_tool_fact_today_v1'},
   prompt: {key:'prompt', label:'每日一问', icon:'?', cat:'每日一问',
@@ -511,7 +694,7 @@ function setTool(key){
   renderToolSwitch();
   $('tool-placeholder').style.display='flex'; $('tool-card').style.display='none';
   var cfg=toolCfg();
-  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张 · 长按即时预览';
   renderToolFav();
 }
 function drawTool(){
@@ -561,7 +744,7 @@ function drawTool(){
   }
   var t=$('tool-tags'); t.innerHTML='';
   it.tags.slice(0,4).forEach(function(x){ var s=document.createElement('span'); s.textContent='#'+x; t.appendChild(s); });
-  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+  $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张 · 长按即时预览';
   syncToolFavBtn();
 }
 function syncToolFavBtn(){
@@ -648,11 +831,98 @@ function go(page){
   if(page==='tool'){
     renderToolSwitch(); renderToolFav();
     var cfg=toolCfg();
-    $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张';
+    $('tool-hint').textContent='今天抽了 '+toolToday(cfg)+' 张 · 口袋 '+load(cfg.fav,[]).length+' 张 · 长按即时预览';
   }
 }
 
+/* ---------- 下滑关卡：没有 ❌，手指/鼠标从卡片上半部往下拖 ---------- */
+function bindSheetSwipe(){
+  var sheet=$('detail-sheet'); if(!sheet||sheet._swiped) return; sheet._swiped=true;
+  var grab=sheet.querySelector('.sheet-grabber');
+  var lead=sheet.querySelector('.sheet-lead');
+  var startY=0, curY=0, armed=false, dragging=false, pid=null;
+  function begin(e){
+    // 只有从顶部抓手 / 标题区按下才可能触发下滑关闭；正文区一律交给原生滚动
+    var fromHandle=(grab&&grab.contains(e.target))||(lead&&lead.contains(e.target));
+    if(!fromHandle) return;
+    armed=true; dragging=false; pid=e.pointerId; startY=e.clientY; curY=0;
+  }
+  function move(e){
+    if(!armed) return;
+    var dy=e.clientY-startY;
+    // 方向锁：向上滑直接放行，不进入拖拽；只有明确向下超过 8px 才接管
+    if(!dragging){
+      if(dy<=8) return;
+      dragging=true; sheet.classList.add('dragging');
+      try{ sheet.setPointerCapture(pid); }catch(err){}
+    }
+    curY=Math.max(0,dy);
+    var visual=curY*0.92;
+    sheet.style.transform='translateY('+visual+'px)';
+    sheet.style.opacity=String(Math.max(0.55,1-curY/620));
+  }
+  function end(){
+    if(!armed) return;
+    armed=false;
+    if(!dragging){ return; } // 没进入拖拽，什么都不做，正文滚动不受影响
+    dragging=false; sheet.classList.remove('dragging');
+    if(curY>105){ closeDetail(); }
+    else { sheet.style.transform='translateY(0)'; sheet.style.opacity='1'; }
+    setTimeout(function(){ if($('detail-overlay').style.display==='none'){ sheet.style.transform=''; sheet.style.opacity=''; } },320);
+  }
+  sheet.addEventListener('pointerdown',begin);
+  sheet.addEventListener('pointermove',move);
+  sheet.addEventListener('pointerup',end);
+  sheet.addEventListener('pointercancel',end);
+}
+
 /* ---------- 事件绑定 ---------- */
+/* 长按即时预览 / 松手收起：320ms 触发，12px 位移取消；
+   松手事件挂在 window 上，弹层盖住卡片后仍能接住并关闭 */
+function bindLongPress(cardId, hasCurrent, onOpen, onClose){
+  var card=$(cardId), timer=null, pid=null, sx=0, sy=0, longActive=false, suppressClick=false;
+  var LONG=320, TOL=12;
+  if(!card) return;
+  function cancelTimer(){ if(timer){ clearTimeout(timer); timer=null; } card.classList.remove('pressing'); }
+  function endPress(e){
+    if(pid===null || (e && e.pointerId!==pid)) return;
+    var wasLong=longActive;
+    cancelTimer(); pid=null; longActive=false;
+    if(wasLong){
+      suppressClick=true; onClose();
+      setTimeout(function(){ suppressClick=false; },120);
+    }
+  }
+  function onMove(e){
+    if(pid===null || e.pointerId!==pid) return;
+    if(Math.abs(e.clientX-sx)>TOL || Math.abs(e.clientY-sy)>TOL) cancelTimer();
+  }
+  card.addEventListener('pointerdown',function(e){
+    if(!hasCurrent() || e.button>0) return;
+    if(window.getSelection && String(window.getSelection()).length>0) return;
+    pid=e.pointerId; sx=e.clientX; sy=e.clientY; longActive=false;
+    card.classList.add('pressing');
+    timer=setTimeout(function(){
+      timer=null;
+      if(pid===null || !hasCurrent()) return;
+      longActive=true; onOpen();
+    },LONG);
+  });
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',endPress);
+  window.addEventListener('pointercancel',endPress);
+  window.addEventListener('blur',function(){ endPress(); });
+  card.addEventListener('click',function(){
+    if(suppressClick){ suppressClick=false; return; }
+    if(!hasCurrent()) return;
+    if(window.getSelection && String(window.getSelection()).length>0) return;
+    onOpen();
+  });
+  card.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&hasCurrent()){ e.preventDefault(); onOpen(); }
+  });
+}
+
 function bind(){
   var d=new Date();
   $('today-date').textContent=(d.getMonth()+1)+'.'+d.getDate()+' · '+['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
@@ -662,31 +932,50 @@ function bind(){
   $('card-placeholder').setAttribute('role','button');
   $('card-placeholder').setAttribute('tabindex','0');
   $('fav-btn').onclick=function(){ if(!state.current){toast('先抽一张卡片吧');return;} toggleFav(state.current.id); };
-  // 整张卡片都是触摸区：点哪里都能展开
-  $('draw-card').onclick=function(e){
-    if(!state.current) return;
-    // 拖拽选中文字时不误触
-    if(window.getSelection && String(window.getSelection()).length>0) return;
-    showDetail(state.current);
-  };
-  $('draw-card').addEventListener('keydown',function(e){
-    if((e.key==='Enter'||e.key===' ')&&state.current){ e.preventDefault(); showDetail(state.current); }
-  });
-  $('sheet-close').onclick=closeDetail;
+  // 卡片交互：短按点开并保持；长按（320ms）按住时展开、松手即收起
+  // 长按即时预览 / 松手收起：探索卡与百宝卡共用同一套手势
+  bindLongPress('draw-card', function(){ return !!state.current; },
+    function(){ showDetail(state.current); }, closeDetail);
+  bindLongPress('tool-card', function(){ return !!toolCur; },
+    showToolMini, closeMini);
   $('detail-overlay').onclick=function(e){ if(e.target===$('detail-overlay')) closeDetail(); };
   $('d-fav').onclick=function(){ if(state.current) toggleFav(state.current.id); };
   $('d-done').onclick=function(){
     if(!state.current) return;
-    var d=load(LS.done,[]), id=state.current.id, i=d.indexOf(id);
-    if(i>-1){ d.splice(i,1); toast('已取消「做过」'); } else { d.push(id); toast('已记下，你做过啦'); }
-    save(LS.done,d); $('d-done').textContent = i>-1?'✓ 我试过了':'✓ 已记下'; renderStats();
+    var d=load(LS.done,[]), notes=load(LS.doneNotes,{}), id=state.current.id, i=d.indexOf(id);
+    if(i>-1){
+      d.splice(i,1); delete notes[id]; save(LS.doneNotes,notes);
+      $('d-note-box').style.display='none'; $('d-note-input').value='';
+      toast('已取消「做过」');
+    } else {
+      d.push(id);
+      $('d-note-box').style.display='block';
+      $('d-note-input').value=''; $('d-note-count').textContent='0 / 140'; $('d-note-state').textContent='选填';
+      toast('做过啦，写一句留给自己');
+      setTimeout(function(){ $('d-note-input').focus(); var sc=$('detail-sheet').querySelector('.sheet-scroll'); if(sc) sc.scrollTop=sc.scrollHeight; },120);
+    }
+    save(LS.done,d);
+    $('d-done').textContent = i>-1?'✓ 我做过了':'✓ 已做过';
+    $('d-done').classList.toggle('done',i<0);
+    renderStats(); renderDoneList();
   };
+  $('d-note-input').addEventListener('input',function(){ $('d-note-count').textContent=this.value.length+' / 140'; });
+  $('d-note-save').onclick=function(){
+    if(!state.current) return;
+    var v=$('d-note-input').value.trim();
+    var notes=load(LS.doneNotes,{});
+    if(v){ notes[state.current.id]={note:v,time:Date.now()}; toast('这句话记下了'); }
+    else { delete notes[state.current.id]; toast('已清空这句话'); }
+    save(LS.doneNotes,notes);
+    $('d-note-state').textContent=v?'已记下':'选填';
+    renderDoneList();
+  };
+  bindSheetSwipe();
   document.querySelectorAll('.nav-item').forEach(function(b){ b.onclick=function(){ go(b.dataset.page); }; });
   document.querySelector('.brand').onclick=function(){ go('explore'); };
   // 百宝箱（含四级词 / 吃啥 / 金句 / 冷知识 / 每日一问 五格）
   $('tool-draw-btn').onclick=drawTool;
   $('tool-placeholder').onclick=drawTool;
-  $('tool-card').onclick=function(){ if(toolCur) showToolMini(); };
   $('tool-fav-btn').onclick=function(){ if(!toolCur){toast('先抽一张小卡吧');return;} miniToggleFav('tool',toolCur.id); };
   renderToolSwitch();
   // 迷你详情
@@ -696,19 +985,39 @@ function bind(){
   $('ai-gen-btn').onclick=genSummary;
   $('clear-data-btn').onclick=function(){
     if(!confirm('确定清空所有点击记录、收藏和做过标记？此操作不可撤销。')) return;
-    var wipe=[LS.history,LS.fav,LS.done,LS.recent,LS.wordFav,LS.eatFav,LS.wordRecent,LS.eatRecent,
+    var wipe=[LS.history,LS.fav,LS.done,LS.doneNotes,LS.recent,LS.wordFav,LS.eatFav,LS.wordRecent,LS.eatRecent,
       'jinyige_word_today_v1','jinyige_eat_today_v1'];
     Object.keys(TOOL_MODULES).forEach(function(k){ var m=TOOL_MODULES[k]; wipe.push(m.fav,m.recent,m.today); });
     wipe.forEach(function(k){ localStorage.removeItem(k); });
     renderMe(); renderRecent(); toast('已清空'); go('explore'); $('card-placeholder').style.display='flex'; $('draw-card').style.display='none'; state.current=null;
   };
   var apiVal=load(LS.api,''); $('api-url').value=apiVal||'';
-  $('api-url').addEventListener('change',function(){ save(LS.api,this.value.trim()); });
+  $('api-url').addEventListener('change',function(){ save(LS.api,this.value.trim()); syncApiLabel(); });
+  syncApiLabel(); renderHistoryList();
   applyTheme(load(LS.theme,'paper'));
   $('theme-toggle').onclick=function(){ renderThemeGrid(); $('theme-overlay').style.display='flex'; };
   $('theme-close').onclick=function(){ $('theme-overlay').style.display='none'; };
   $('theme-overlay').onclick=function(e){ if(e.target===$('theme-overlay')) $('theme-overlay').style.display='none'; };
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDetail(); });
+  // 设置页：主题入口 + 关于我们 + 两个折叠栏
+  $('set-theme-row').onclick=function(){ renderThemeGrid(); $('theme-overlay').style.display='flex'; };
+  $('set-about-row').onclick=function(){ $('about-overlay').style.display='flex'; };
+  bindSetPanel('set-history-row','set-history-panel',renderHistoryList);
+  bindSetPanel('set-api-row','set-api-panel');
+  bindSetPanel('set-data-row','set-data-panel');
+  $('export-data-btn').onclick=exportPersonalData;
+  $('import-data-btn').onclick=function(){ $('import-file').click(); };
+  $('import-file').addEventListener('change',function(){ importPersonalData(this.files[0]); this.value=''; });
+  $('about-close').onclick=function(){ $('about-overlay').style.display='none'; };
+  $('about-overlay').onclick=function(e){ if(e.target===$('about-overlay')) $('about-overlay').style.display='none'; };
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape') return;
+    closeDetail();
+    $('theme-overlay').style.display='none';
+    $('about-overlay').style.display='none';
+  });
+  // 三页各一行：进来就有一句，之后每隔几秒自动换一句
+  Object.keys(PAGE_LINES).forEach(function(id){ var el=$(id); if(el) el.textContent=PAGE_LINES[id][lineIdx[id]]; });
+  setInterval(heroLineStep,5600);
 }
 
 /* ---------- 主题系统 ---------- */
@@ -725,6 +1034,8 @@ function applyTheme(key){
   if(!ok) key='paper';
   document.body.setAttribute('data-theme', key);
   save(LS.theme, key);
+  var label=$('set-theme-val');
+  if(label) THEMES.forEach(function(t){ if(t.key===key) label.textContent=t.name; });
 }
 function renderThemeGrid(){
   var cur=load(LS.theme,'paper');
@@ -740,6 +1051,21 @@ function renderThemeGrid(){
     grid.appendChild(b);
   });
 }
+
+/* ---------- 弹层滚动锁：任一弹层打开就锁住底层页面，滑到底也不会把背景拖走 ---------- */
+(function(){
+  var ids=['detail-overlay','mini-overlay','theme-overlay','about-overlay'];
+  if(typeof MutationObserver==='undefined') return;
+  var obs=new MutationObserver(function(){
+    var open=false;
+    for(var i=0;i<ids.length;i++){
+      var el=$(ids[i]);
+      if(el && el.style.display && el.style.display!=='none'){ open=true; break; }
+    }
+    document.body.classList.toggle('sheet-open', open);
+  });
+  ids.forEach(function(id){ var el=$(id); if(el) obs.observe(el,{attributes:true,attributeFilter:['style']}); });
+})();
 
 /* ---------- 启动 ---------- */
 applyTheme(load(LS.theme,'paper'));

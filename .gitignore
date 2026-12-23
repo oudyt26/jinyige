@@ -1,5 +1,8 @@
-_cdp_profile/
-_cdp_profile_verify/
+_cdp_profile*/
 __pycache__/
 _*.py
+_*.txt
+*.miora
+ppt/**/.slidep/
+screenshots/_*.png
 _gh_pat.tmp
