@@ -1,8 +1,5 @@
+_archive/
 _cdp_profile*/
+*.log
 __pycache__/
-_*.py
-_*.txt
-*.miora
-ppt/**/.slidep/
-screenshots/_*.png
-_gh_pat.tmp
+.DS_Store
