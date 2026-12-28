@@ -1031,7 +1031,7 @@ body[data-theme="night"] .tool-tab.active{box-shadow:0 4px 14px rgba(0,0,0,.36),
 .pool-count{font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap}
 
 /* 卡片正面 */
-#draw-card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+#draw-card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:pointer}
 #draw-card.pressing{transform:scale(.99);border-color:var(--accent);opacity:1;
   box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 18%,transparent);
   transition:transform .18s,border-color .18s,box-shadow .18s}
@@ -1159,23 +1159,20 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
 #d-nav-info{font-size:11.5px;color:var(--faint);text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
 #d-nav-info.armed{color:var(--accent);font-weight:700}
 
-/* 内页横向卡片轨道：弹层外壳不动，下一题预览从侧边滑入 */
-#detail-sheet{overflow:hidden}
-#detail-sheet .sheet-scroll{overflow-x:hidden;padding-left:0;padding-right:0}
-#d-track{display:flex;width:100%;align-items:flex-start;
-  transition:transform .26s cubic-bezier(.2,.85,.3,1)}
-#d-page{flex:0 0 100%;min-width:0;order:1;padding:0 22px;box-sizing:border-box}
-#d-peek{flex:0 0 100%;min-width:0;order:2;box-sizing:border-box;padding:2px 22px 0}
-#detail-sheet.dragging #d-track{transition:none!important}
-.pk-eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.pk-cat{font-size:10px;letter-spacing:1px;color:var(--accent);font-weight:600;padding:3px 9px;border-radius:11px;background:var(--accent-soft)}
-.pk-no{font-size:10px;letter-spacing:1.4px;color:var(--faint)}
-.pk-title{font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--ink);font-weight:700;
-  margin:0 0 14px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.pk-hint{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 13px;border-radius:12px;
-  font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft)}
-.pk-ghost{margin-top:22px;height:10px;border-radius:6px;background:color-mix(in srgb,var(--line) 55%,transparent)}
-.pk-ghost.short{width:62%}
+/* 内页横向三卡位整卡轮播：左右都是完整真实详情，独立纵向滚动互不牵扯，到位原位无缝交接 */
+#detail-sheet{overflow:hidden;height:88vh;height:88dvh}
+.pager-viewport{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;overscroll-behavior-x:contain}
+#d-track{position:absolute;top:0;left:0;width:100%;height:100%;
+  transition:transform .26s cubic-bezier(.2,.85,.3,1);will-change:transform}
+.d-slot{position:absolute;top:0;bottom:0;width:100%;box-sizing:border-box;
+  overflow-y:auto;overflow-x:hidden;padding:14px 22px 18px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#detail-sheet.track-dragging #d-track{transition:none!important}
+.d-slot .payload-box{margin-top:0}
+.d-slot .sheet-body .rich-detail{margin-top:16px}
+.d-slot .note-box textarea{max-height:120px}
+.d-slot .sheet-source{word-break:break-word}
+.d-threshold.is-done{color:var(--accent);font-weight:700}
 
 /* 抽题按钮加长（保留弹性拉伸占满宽度），点击与展开动效完全沿用原版模板 */
 .draw-actions{gap:10px}
@@ -1187,17 +1184,30 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
 #draw-card.refresh{animation:flipNew .45s cubic-bezier(.2,.8,.3,1)}
 
 /* 底部导航恢复原版 iOS 毛玻璃胶囊样式，仅把位置调低贴近屏幕底边 */
-.bottom-nav{bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
+.topbar{background:color-mix(in srgb,var(--paper) 30%,transparent)!important;-webkit-backdrop-filter:blur(4px) saturate(145%)!important;backdrop-filter:blur(4px) saturate(145%)!important}
+#detail-overlay{-webkit-backdrop-filter:blur(1px)!important;backdrop-filter:blur(1px)!important}
+.bottom-nav{bottom:calc(1px + env(safe-area-inset-bottom,0px))!important;background:color-mix(in srgb,var(--paper) 28%,transparent)!important;-webkit-backdrop-filter:blur(4px) saturate(145%)!important;backdrop-filter:blur(4px) saturate(145%)!important}
 .toast{bottom:92px}
 #app{padding-bottom:126px}
 
-/* 页面下部悬浮的第二个「随机抽一题」按钮：沿用主按钮主题渐变配色 */
-#float-draw-btn{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:39;
-  padding:11px 19px;font-size:13px;letter-spacing:.6px;
-  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.45);
-  transition:transform .2s,box-shadow .2s,opacity .2s}
-#float-draw-btn:active{transform:scale(.95)}
-body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0;pointer-events:none;transform:translateY(8px)}
+#ai-text.ai-pop{animation:aiPop .34s cubic-bezier(.2,.8,.3,1)}
+@keyframes aiPop{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:none}}
+#ai-gen-btn{transition:transform .16s ease,box-shadow .2s ease,opacity .2s ease;cursor:pointer}
+#ai-gen-btn.is-flash{transform:scale(.95);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* 第二个随机抽题按钮：与底导同规格的固定悬浮玻璃圆钮，右边缘对齐底导、悬于底导上方 12px */
+#float-draw-btn{position:fixed;right:16px;bottom:calc(79px + env(safe-area-inset-bottom,0px));z-index:39;
+  width:50px;height:50px;padding:0;margin:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--paper) 32%,transparent);
+  -webkit-backdrop-filter:blur(4px) saturate(145%)!important;backdrop-filter:blur(4px) saturate(145%)!important;
+  border:1px solid var(--glass-border);color:var(--accent);font-size:24px;font-weight:600;line-height:1;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  box-shadow:0 6px 20px rgba(30,25,20,.12),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .18s ease,background .18s ease,opacity .2s ease;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#float-draw-btn:active{transform:scale(.9);background:var(--accent-soft)}
+body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0;pointer-events:none}
 
 /* 翻译参考译文 / 简答要点 / 论述范文排版 */
 .ans-translation{font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.85;color:var(--ink);word-break:break-word}
@@ -1292,7 +1302,7 @@ body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0
         <button id="draw-btn" class="draw-btn" type="button"><span class="draw-btn-ico">✧</span> 随机抽一题</button>
         <button id="fav-btn" class="round-btn" type="button" title="收藏这道题" aria-label="收藏这道题">♡</button>
       </div>
-      <p class="draw-hint" id="draw-hint">点击卡片看详解 · 长按预览松手收起</p>
+      <p class="draw-hint" id="draw-hint">点击卡片看详情 · 长按预览松手收起</p>
     </section>
 
     <section class="stats-strip">
@@ -1320,16 +1330,16 @@ body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0
     </section>
 
     <section class="ai-summary-card" id="ai-card">
-      <div class="ai-card-head"><span class="ai-badge">LOCAL · 刷题复盘</span><span id="ai-mode" class="ai-mode">本地统计</span></div>
-      <p id="ai-text" class="ai-text">点一下，根据你真实的抽题、掌握和收藏记录生成冲刺建议。</p>
+      <div class="ai-card-head"><span class="ai-badge">LOCAL · 刷题复盘</span><span id="ai-mode" class="ai-mode">本地复盘</span></div>
+      <p id="ai-text" class="ai-text">刷几道题之后回来点一下，我按你真实的抽题、掌握和笔记情况，跟你聊聊接下来怎么复习。</p>
       <div class="ai-card-foot">
-        <button id="ai-gen-btn" class="btn-primary-sm" type="button">刷新我的冲刺建议</button>
+        <button id="ai-gen-btn" class="btn-primary-sm" type="button" data-label="换一版建议">换一版建议</button>
         <span class="ai-note">纯本地统计 · 不联网 · 不上传任何记录</span>
       </div>
     </section>
 
     <section class="profile-section">
-      <div class="section-label"><span>五科掌握进度</span><span class="label-note">按已掌握题数统计</span></div>
+      <div class="section-label"><span>各科掌握进度</span><span class="label-note">按已掌握题数统计</span></div>
       <div id="profile-chart" class="profile-chart"></div>
       <p class="chart-caption">掌握题数 = 在详情弹层点过“✓ 已掌握”的题目数；取消掌握会自动扣除。</p>
     </section>
@@ -1408,32 +1418,11 @@ body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0
   <div id="detail-overlay" class="overlay" style="display:none">
     <div class="sheet" id="detail-sheet">
       <div class="sheet-grabber" aria-hidden="true"><i></i></div>
-      <div class="sheet-scroll">
+      <div class="pager-viewport" id="pager-viewport">
         <div id="d-track">
-          <div id="d-page">
-            <div class="sheet-lead">
-              <div class="sheet-eyebrow"><span id="d-cat" class="sheet-cat">类目</span><span id="d-no" class="sheet-no"></span></div>
-              <h2 id="d-title" class="sheet-title">题干</h2>
-              <div id="d-summary" class="sheet-summary"></div>
-            </div>
-            <div id="d-tags" class="card-tags"></div>
-            <div class="sheet-meta"><span id="d-time">题型</span><span class="sheet-meta-sep"></span><span id="d-threshold">未掌握</span></div>
-            <div id="d-source" class="sheet-source" style="display:none"></div>
-            <div class="sheet-body">
-              <div id="d-payload" class="payload-box">
-                <div class="payload-head"><span id="pl-kind" class="payload-kind">参考答案</span><span id="pl-work" class="payload-work"></span></div>
-                <div id="pl-body" class="payload-body"></div>
-                <p id="pl-guide" class="payload-guide"></p>
-              </div>
-              <div id="d-detail" class="sheet-detail rich-detail"></div>
-              <div id="d-note-box" class="note-box" style="display:block">
-                <div class="note-head"><span>✎ 错题笔记</span><span id="d-note-state"></span></div>
-                <textarea id="d-note-input" maxlength="200" rows="3" placeholder="记下这道题的卡壳点、易错公式或背诵口诀（关闭弹层时也会自动保存）…"></textarea>
-                <div class="note-foot"><span id="d-note-count">0 / 200</span><button id="d-note-save" class="btn-primary-sm" type="button">保存笔记</button></div>
-              </div>
-            </div>
-          </div>
-          <div id="d-peek" aria-hidden="true"></div>
+          <div class="d-slot" id="d-left" aria-hidden="true" style="left:-100%"></div>
+          <div class="d-slot" id="d-page" style="left:0"></div>
+          <div class="d-slot" id="d-peek" aria-hidden="true" style="left:100%"></div>
         </div>
       </div>
       <div class="sheet-nav-bar">
@@ -1482,7 +1471,7 @@ body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0
         </div>
         <div class="about-block">
           <h3><span class="about-num">04</span>手势与操作</h3>
-          <p><strong>卡片与抽题操作</strong>：轻点卡片用原版底部上推动画（slideUp）打开详解，长按约 0.32 秒即时预览、松手收起；除主按钮外，页面右下方（导航栏上方）还悬浮着第二个主题色「随机抽一题」按钮，单手随时可抽新题。展开详情页内<strong>左右滑动</strong>可切换下一题/上一题预览卡片，也可点底部“上一题 / 下一题”或电脑按方向键切换；点遮罩、按 Esc 或下滑顶部抓手关闭。“✓ 已掌握”与“♡ 收藏”点击立即变色。</p>
+          <p><strong>卡片与抽题操作</strong>：轻点卡片用原版底部上推动画（slideUp）打开详解，长按约 0.32 秒即时预览、松手收起；除主按钮外，页面右下方（导航栏上方）还悬浮着一个 iOS 毛玻璃圆形「✧」快捷抽题钮，单手点符号即可抽新题。展开详情页内<strong>左右滑动</strong>可切换下一题/上一题预览卡片，也可点底部“上一题 / 下一题”或电脑按方向键切换；点遮罩、按 Esc 或下滑顶部抓手关闭。“✓ 已掌握”与“♡ 收藏”点击立即变色。</p>
         </div>
         <div class="about-block">
           <h3><span class="about-num">05</span>完全离线 · 数据私有</h3>
@@ -1493,7 +1482,7 @@ body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0
     </div>
   </div>
 
-  <button id="float-draw-btn" class="draw-btn" type="button" aria-label="随机抽一题（悬浮按钮）"><span class="draw-btn-ico">✧</span> 随机抽一题</button>
+  <button id="float-draw-btn" type="button" aria-label="随机抽一题" title="随机抽一题">✧</button>
   <nav class="bottom-nav">
     <button class="nav-item active" type="button" data-page="explore"><span><svg viewBox="0 0 24 24"><path d="M12 3.2 13.9 9.3 20 11.2 13.9 13.1 12 19.2 10.1 13.1 4 11.2 10.1 9.3Z"/></svg></span><em class="nav-label">刷题</em></button>
     <button class="nav-item" type="button" data-page="me"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M5.2 19.4a6.8 6.8 0 0 1 13.6 0"/></svg></span><em class="nav-label">我的</em></button>
@@ -2264,30 +2253,53 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     prev.classList.toggle('armed-hint', ready && dx > 0);
   }
 
-  function renderDetail(item) {
+  var slots = null; // {l, m, r} DOM references recycled in place
+
+  function ensureSlots() {
+    if (!slots) {
+      slots = { l: $('d-left'), m: $('d-page'), r: $('d-peek') };
+    }
+    return slots;
+  }
+
+  function aidAttr(id, withIds) {
+    return ' data-aid="' + id + '"' + (withIds ? ' id="' + id + '"' : '');
+  }
+
+  function promoteInnerIds(slotEl, on) {
+    if (!slotEl) return;
+    var els = slotEl.querySelectorAll('[data-aid]');
+    for (var i = 0; i < els.length; i++) {
+      if (on) els[i].id = els[i].getAttribute('data-aid');
+      else els[i].removeAttribute('id');
+    }
+    var tas = slotEl.querySelectorAll('textarea');
+    for (var j = 0; j < tas.length; j++) {
+      if (on) tas[j].removeAttribute('tabindex');
+      else tas[j].setAttribute('tabindex', '-1');
+    }
+  }
+
+  function tagRoleIds() {
+    var s = ensureSlots();
+    s.l.removeAttribute('id'); s.m.removeAttribute('id'); s.r.removeAttribute('id');
+    s.l.id = 'd-left'; s.m.id = 'd-page'; s.r.id = 'd-peek';
+    s.l.setAttribute('aria-hidden', 'true'); s.r.setAttribute('aria-hidden', 'true');
+    s.m.removeAttribute('aria-hidden');
+  }
+
+  function detailHtml(item, withIds) {
+    function aid(id) { return aidAttr(id, withIds); }
     var meta = chMeta(item.ch);
-    $('d-cat').textContent = meta.full + (item.subShort ? ' · ' + item.subShort : '');
-    $('d-no').textContent = 'NO.' + String(item.seqNo).padStart(3, '0') + ' · ' + item.kind;
     var tLen = String(item.q || '').length;
     var tCls = 'sheet-title';
     if (item.ch !== 'math') {
       if (item.kind === '段落翻译' || tLen > 95) tCls += ' title-xs';
       else if (tLen > 42 || item.kind === '简答题' || item.kind === '论述题') tCls += ' title-sm';
     }
-    $('d-title').className = tCls;
-    $('d-title').innerHTML = item.ch === 'math' ? fmt(item.q) : esc(item.q);
-
-    var sum = $('d-summary');
-    if (item.opts && item.opts.length) {
-      sum.style.display = 'block';
-      sum.className = 'sheet-summary d-opts-wrap';
-      sum.innerHTML = optsHtml(item, false);
-    } else {
-      sum.style.display = 'none';
-      sum.innerHTML = '';
-    }
-
-    $('d-tags').innerHTML = tagHtml(item, 4, false);
+    var sumHtml = (item.opts && item.opts.length)
+      ? '<div' + aid('d-summary') + ' class="sheet-summary d-opts-wrap" style="display:block">' + optsHtml(item, false) + '</div>'
+      : '<div' + aid('d-summary') + ' class="sheet-summary" style="display:none"></div>';
 
     var timeHint = '建议先自测再展开';
     if (item.kind === '段落翻译') timeHint = '建议计时 8–10 分钟动笔译全段';
@@ -2297,76 +2309,171 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     else if (item.kind === '应用题' || item.kind === '逆向题') timeHint = '建议计时 3–5 分钟完整推导';
     else if (item.kind === '填空题') timeHint = '建议用时 1–2 分钟算出准确结果';
     else if (item.kind === '简答题' || item.kind === '简答') timeHint = item.ch === 'chem' ? '建议先口述核心原理再对照表述' : '建议先默写①②③关键词框架再对照';
-    $('d-time').textContent = timeHint;
-    $('d-source').style.display = 'block';
     var srcMap = {
       math: '同济《高等数学》期末常见题型 · 已用符号计算逐题核验 · ' + item.subFull,
       chem: '普通化学教材章节精练 · 热力学符号约定 ΔU = Q + W · ' + item.subFull,
       trans: '四级汉译英 · 当代中国题材 · ' + item.sub + '主题'
     };
-    $('d-source').textContent = srcMap[item.ch] || meta.full;
+    var srcText = srcMap[item.ch] || meta.full;
 
+    var plKind, plWork;
     if (item.ch === 'trans') {
       var wc = (String(item.ans || '').match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).length;
-      $('pl-kind').textContent = '参考译文';
-      $('pl-work').textContent = '译文约 ' + wc + ' 词 · 建议遮住自译';
+      plKind = '参考译文';
+      plWork = '译文约 ' + wc + ' 词 · 建议遮住自译';
     } else if (item.kind === '论述题') {
-      $('pl-kind').textContent = '参考范文';
-      $('pl-work').textContent = '要求 ≥800 字 · 正文 ' + (item.charCount || countCn(item.ans)) + ' 字';
+      plKind = '参考范文';
+      plWork = '要求 ≥800 字 · 正文 ' + (item.charCount || countCn(item.ans)) + ' 字';
     } else {
-      $('pl-kind').textContent = item.kind === '简答题' || item.kind === '简答' ? '参考要点' : '参考答案';
-      $('pl-work').textContent = item.kind === '简答题' ? '按点给分 · 关键词到位' : '';
+      plKind = item.kind === '简答题' || item.kind === '简答' ? '参考要点' : '参考答案';
+      plWork = item.kind === '简答题' ? '按点给分 · 关键词到位' : '';
     }
-    $('pl-body').innerHTML = answerHtml(item);
-    var guide = $('pl-guide');
-    if (item.tip) {
-      guide.style.display = 'block';
-      guide.innerHTML = '<b>' + (item.ch === 'trans' ? '避坑与提分提醒' : '卷面提醒 · 易错点') + '：</b>' + plainHtml(item.tip);
-    } else {
-      guide.style.display = 'none';
-    }
+    var guideHtml = item.tip
+      ? '<p' + aid('pl-guide') + ' class="payload-guide" style="display:block"><b>' + (item.ch === 'trans' ? '避坑与提分提醒' : '卷面提醒 · 易错点') + '：</b>' + plainHtml(item.tip) + '</p>'
+      : '<p' + aid('pl-guide') + ' class="payload-guide" style="display:none"></p>';
 
-    $('d-detail').innerHTML = detailBodyHtml(item);
-
-    $('d-note-box').style.display = 'block';
     var note = state.notes[item.id] || '';
-    $('d-note-input').value = note;
-    $('d-note-count').textContent = note.length + ' / 200';
-    $('d-note-state').textContent = note ? '已存本机' : '';
-    $('d-note-box').querySelector('.note-head span:first-child').textContent = item.ch === 'trans' ? '✎ 翻译笔记 / 易错表达' : '✎ 错题笔记';
+    var noteLabel = item.ch === 'trans' ? '✎ 翻译笔记 / 易错表达' : '✎ 错题笔记';
+    var isDone = hasDone(item.id);
+    var noteHtml =
+      '<div' + aid('d-note-box') + ' class="note-box" style="display:block">' +
+        '<div class="note-head"><span>' + noteLabel + '</span><span' + aid('d-note-state') + '>' + (note ? '已存本机' : '') + '</span></div>' +
+        '<textarea' + aid('d-note-input') + ' class="note-input" maxlength="200" rows="3"' + (withIds ? '' : ' tabindex="-1"') + ' placeholder="记下这道题的卡壳点、易错公式或背诵口诀（关闭弹层时也会自动保存）…">' + esc(note) + '</textarea>' +
+        '<div class="note-foot"><span' + aid('d-note-count') + '>' + note.length + ' / 200</span><button' + aid('d-note-save') + ' class="btn-primary-sm note-save-btn" type="button"' + (withIds ? '' : ' tabindex="-1"') + '>保存笔记</button></div>' +
+      '</div>';
 
+    return '<div class="sheet-lead">' +
+        '<div class="sheet-eyebrow"><span' + aid('d-cat') + ' class="sheet-cat">' + esc(meta.full + (item.subShort ? ' · ' + item.subShort : '')) + '</span><span' + aid('d-no') + ' class="sheet-no">NO.' + String(item.seqNo).padStart(3, '0') + ' · ' + esc(item.kind) + '</span></div>' +
+        '<h2' + aid('d-title') + ' class="' + tCls + '">' + (item.ch === 'math' ? fmt(item.q) : esc(item.q)) + '</h2>' +
+        sumHtml +
+      '</div>' +
+      '<div' + aid('d-tags') + ' class="card-tags">' + tagHtml(item, 4, false) + '</div>' +
+      '<div class="sheet-meta"><span' + aid('d-time') + '>' + esc(timeHint) + '</span><span class="sheet-meta-sep"></span><span' + aid('d-threshold') + ' class="d-threshold' + (isDone ? ' is-done' : '') + '">' + (isDone ? '已掌握 ✓' : '未掌握') + '</span></div>' +
+      '<div' + aid('d-source') + ' class="sheet-source" style="display:block">' + esc(srcText) + '</div>' +
+      '<div class="sheet-body">' +
+        '<div' + aid('d-payload') + ' class="payload-box">' +
+          '<div class="payload-head"><span' + aid('pl-kind') + ' class="payload-kind">' + esc(plKind) + '</span><span' + aid('pl-work') + ' class="payload-work">' + esc(plWork) + '</span></div>' +
+          '<div' + aid('pl-body') + ' class="payload-body">' + answerHtml(item) + '</div>' +
+          guideHtml +
+        '</div>' +
+        '<div' + aid('d-detail') + ' class="sheet-detail rich-detail">' + detailBodyHtml(item) + '</div>' +
+        noteHtml +
+      '</div>';
+  }
+
+  function renderDetail(item) {
+    var s = ensureSlots();
+    tagRoleIds();
+    s.m.innerHTML = detailHtml(item, true);
+    s.m.scrollTop = 0;
     syncDetailButtons();
     updateNavBar();
   }
 
   function resetScrollerInline() {
-    var scroller = $('detail-sheet').querySelector('.sheet-scroll');
-    if (!scroller) return;
-    scroller.style.transition = '';
-    scroller.style.transform = '';
-    scroller.style.opacity = '';
+    var track = $('d-track');
+    if (track) {
+      track.style.transition = '';
+      track.style.transform = 'translate3d(0px,0,0)';
+    }
   }
 
-  // 入场：纯位移 + 透明度弹簧过冲曲线（过渡式，手指中途介入可从当前位置平滑接管）
-  // 完全沿用用户原版「今日一格」展开：display:flex + 模板原生 slideUp(.32s cubic-bezier(.2,.8,.3,1))
+  var lastSlotW = 0;
+  function slotWidth() {
+    var vp = $('pager-viewport');
+    var w = vp ? vp.clientWidth : 0;
+    if (!w) {
+      var sheet = $('detail-sheet');
+      w = sheet ? sheet.clientWidth : 0;
+    }
+    if (w > 0) lastSlotW = w;
+    return w || lastSlotW || window.innerWidth || 320;
+  }
+
+  function readTrackTx() {
+    var track = $('d-track');
+    try {
+      var cs = getComputedStyle(track).transform;
+      if (cs && cs !== 'none') {
+        var m3 = cs.match(/matrix3d\(([^)]+)\)/);
+        if (m3) return parseFloat(m3[1].split(',')[12]) || 0;
+        var m2 = cs.match(/matrix\(([^)]+)\)/);
+        if (m2) return parseFloat(m2[1].split(',')[4]) || 0;
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  function positionSlotsTrack(W, tx) {
+    var s = ensureSlots();
+    var track = $('d-track');
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(' + tx + 'px,0,0)';
+    s.l.style.left = (-W) + 'px';
+    s.m.style.left = '0px';
+    s.r.style.left = W + 'px';
+  }
+
+  // 静止态：左邻卡位于 -W、当前卡位于 0、右邻卡位于 +W，轨道位移 0
+  function layoutSlotsAtRest() {
+    var track = $('d-track');
+    if (!track) return;
+    tagRoleIds();
+    positionSlotsTrack(slotWidth(), 0);
+    void track.offsetWidth;
+    track.style.transition = '';
+  }
+
+  function neighborIdsAround(idx) {
+    var n = detailList.length;
+    if (n <= 1 || idx < 0) return { prev: null, next: null };
+    var pi = (idx - 1) % n; if (pi < 0) pi += n;
+    var ni = (idx + 1) % n;
+    return { prev: BY_ID[detailList[pi]] || null, next: BY_ID[detailList[ni]] || null };
+  }
+
+  function fillOffscreenNeighbors() {
+    var s = ensureSlots();
+    var nb = neighborIdsAround(detailPos);
+    s.l.innerHTML = nb.prev ? detailHtml(nb.prev, false) : '';
+    s.r.innerHTML = nb.next ? detailHtml(nb.next, false) : '';
+    s.l.scrollTop = 0; s.r.scrollTop = 0;
+  }
+
+  function refreshTrackForCurrent() {
+    layoutSlotsAtRest();
+    fillOffscreenNeighbors();
+    var s = ensureSlots();
+    s.m.scrollTop = 0;
+  }
+
+  var openAnimToken = 0;
+  // 播放原版 slideUp 入场；播完后锁定 animation:none，防止后续增删 dragging 类导致重播升起动画
   function playOpenAnim() {
     var sheet = $('detail-sheet');
     var ov = $('detail-overlay');
     if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
     pendingNav = null;
+    openAnimToken++;
+    var myToken = openAnimToken;
     if (navAnim) { try { navAnim.cancel(); } catch (e) {} navAnim = null; }
     sheet.classList.remove('dragging');
-    resetScrollerInline();
-    resetTrackToRest();
+    sheet.classList.remove('track-dragging');
     sheet.style.transition = '';
     sheet.style.transform = '';
     sheet.style.opacity = '';
     sheet.style.animation = 'none';
     document.body.classList.add('detail-open');
     ov.style.display = 'flex';
+    refreshTrackForCurrent();
     void sheet.offsetWidth;
     sheet.style.animation = '';
     updateNavBar();
+    setTimeout(function () {
+      if (myToken === openAnimToken && detailItem && $('detail-overlay').style.display === 'flex') {
+        sheet.style.animation = 'none';
+      }
+    }, 350);
   }
 
   function openDetail(item, preview, contextIds) {
@@ -2378,118 +2485,132 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     detailList = list;
     detailPos = detailList.indexOf(item.id);
     renderDetail(item);
-    var sheet = $('detail-sheet');
-    sheet.querySelector('.sheet-scroll').scrollTop = 0;
     document.body.style.overflow = 'hidden';
     playOpenAnim();
     updateStats();
   }
 
-  // 重置轨道到静止态（当前题 #d-page 居中，预览卡 #d-peek 在右侧待命）
-  function resetTrackToRest() {
-    var track = $('d-track'), page = $('d-page'), peek = $('d-peek');
-    if (!track) return;
-    track.style.transition = 'none';
-    page.style.order = '1';
-    peek.style.order = '2';
-    track.style.transform = '';
-    void track.offsetWidth;
-    track.style.transition = '';
-  }
-
-  function trackWidth() {
-    var track = $('d-track');
-    return track ? track.offsetWidth : 320;
-  }
-
-  function renderPeek(item, dir) {
-    var peek = $('d-peek');
-    if (!peek || !item) return;
-    var label = dir > 0 ? '下一题' : '上一题';
-    var meta = chMeta(item.ch);
-    peek.innerHTML =
-      '<div class="pk-eyebrow"><span class="pk-cat">' + esc(label) + ' · ' + esc(meta.name) + ' · ' + esc(item.subShort || '') + '</span>' +
-      '<span class="pk-no">NO.' + String(item.seqNo).padStart(3, '0') + ' · ' + esc(item.kind) + '</span></div>' +
-      '<h2 class="pk-title">' + fmt(item.q || '') + '</h2>' +
-      '<div class="pk-hint">' + (dir > 0 ? '松手翻到这题 ›' : '‹ 松手翻到上一题') + '</div>' +
-      '<div class="pk-ghost"></div><div class="pk-ghost"></div><div class="pk-ghost short"></div>';
-  }
-
-  // 摆放轨道方向：dir=1 下一题（peek 在右，基准偏移 0，切完偏移 -W）；dir=-1 上一题（peek 在左，基准偏移 -W，切完偏移 0）
-  function placeTrackBase(dir) {
-    var track = $('d-track'), page = $('d-page'), peek = $('d-peek');
-    var W = trackWidth();
-    track.style.transition = 'none';
-    if (dir > 0) {
-      page.style.order = '1';
-      peek.style.order = '2';
-      track.style.transform = 'translate3d(0px,0,0)';
-    } else {
-      peek.style.order = '0';
-      page.style.order = '1';
-      track.style.transform = 'translate3d(' + (-W) + 'px,0,0)';
-    }
-    void track.offsetWidth;
-    track.style.transition = '';
-  }
-
+  // 到位交接：直接轮换三个真实卡槽节点（不替换屏幕中那张卡的 innerHTML），同帧像素零变化
   function commitPendingNav() {
     if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
     if (!pendingNav) return;
     var target = pendingNav;
     pendingNav = null;
+    var s = ensureSlots();
+    var dir = target.step || 1;
+    var W = slotWidth();
+    var sheet = $('detail-sheet');
+    var track = $('d-track');
+    var newL, newM, newR, oldMid = s.m;
+
+    if (dir > 0) {
+      newM = s.r; newL = s.m; newR = s.l;
+    } else {
+      newM = s.l; newL = s.r; newR = s.m;
+    }
+
+    // 同一同步帧内：轨道无过渡回 0，三个槽位各就各位。新主卡屏坐标恒为 0，交接前后像素完全相同
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(0px,0,0)';
+    newM.style.left = '0px';
+    newL.style.left = (-W) + 'px';
+    newR.style.left = W + 'px';
+
+    promoteInnerIds(oldMid, false);
+    promoteInnerIds(newM, true);
     detailItem = target.item;
     detailPos = target.idx;
-    renderDetail(target.item);
-    var sheet = $('detail-sheet');
+    slots = { l: newL, m: newM, r: newR };
+    tagRoleIds();
+
+    // 新对侧屏幕外槽位填充再延后到下一帧（屏幕外执行，零可见影响），当前已在内侧的旧卡直接复用不重排
+    var myDetailId = detailItem.id;
+    requestAnimationFrame(function () {
+      if (!detailItem || detailItem.id !== myDetailId) return;
+      var nb = neighborIdsAround(detailPos);
+      if (dir > 0) {
+        newR.innerHTML = nb.next ? detailHtml(nb.next, false) : '';
+        newR.scrollTop = 0;
+      } else {
+        newL.innerHTML = nb.prev ? detailHtml(nb.prev, false) : '';
+        newL.scrollTop = 0;
+      }
+    });
+
+    void track.offsetWidth;
+    track.style.transition = '';
+    sheet.classList.remove('track-dragging');
     sheet.classList.remove('dragging');
-    sheet.querySelector('.sheet-scroll').scrollTop = 0;
-    resetTrackToRest();
+    syncDetailButtons();
+    updateNavBar();
   }
 
-  // 沿轨道方向滑动到上/下一题，动画到位后把真实详情无缝替换进 #d-page
+  function positionSlotsDirect(track, tx, a, la, b, lb, c, lc) {
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(' + tx + 'px,0,0)';
+    a.style.left = la + 'px';
+    b.style.left = lb + 'px';
+    c.style.left = lc + 'px';
+  }
+
+  function scheduleCommit(delayMs) {
+    if (slideTimer) clearTimeout(slideTimer);
+    slideTimer = setTimeout(function () { commitPendingNav(); }, delayMs || 320);
+  }
+
+  // 切换卡片：step 为 1（下一题）/-1（上一题）/0（回弹当前题）
   function navDetail(step, fromSwipe, fromDx) {
     var ov = $('detail-overlay');
     if (ov.style.display === 'none' || !detailItem) return;
-    commitPendingNav(); // 若上一次快速连点还在滑，先落定，保证不丢步数
+    step = step > 0 ? 1 : (step < 0 ? -1 : 0);
+    var sheet = $('detail-sheet');
+    var track = $('d-track');
+    var s = ensureSlots();
+
+    if (pendingNav) commitPendingNav();
+    else if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
 
     detailList = (detailList || []).filter(function (id) { return !!BY_ID[id]; });
     var n = detailList.length;
-    var sheet = $('detail-sheet');
-    if (n <= 1) {
+    if (n <= 1 && step !== 0) {
       updateNavBar();
       if (!fromSwipe) toast('当前筛选范围内只有这一题，可换“全部”刷题');
+      step = 0;
+    }
+
+    var W = slotWidth();
+    var curTx = readTrackTx();
+    sheet.classList.remove('track-dragging');
+    track.style.transition = 'none';
+    track.style.transform = 'translate3d(' + curTx + 'px,0,0)';
+    s.l.style.left = (-W) + 'px';
+    s.m.style.left = '0px';
+    s.r.style.left = W + 'px';
+    void track.offsetWidth;
+    track.style.transition = '';
+    void track.offsetWidth;
+
+    if (step === 0) {
+      pendingNav = null;
+      track.style.transform = 'translate3d(0px,0,0)';
+      updateNavBar();
       return;
     }
+
     if (detailPos < 0) detailPos = detailList.indexOf(detailItem.id);
     if (detailPos < 0) detailPos = 0;
     var nextIdx = (detailPos + step) % n;
     if (nextIdx < 0) nextIdx += n;
     var nextItem = BY_ID[detailList[nextIdx]];
-    if (!nextItem) return;
+    if (!nextItem) { track.style.transform = 'translate3d(0px,0,0)'; return; }
 
+    // 邻卡内容在打开及上次交接时已备好，绝不在松手瞬间重写 innerHTML（避免闪烁/跳动）
     saveCurrentNote(true);
-    var dir = step > 0 ? 1 : -1;
-    var W = trackWidth();
-    var track = $('d-track');
-    renderPeek(nextItem, dir);
-    placeTrackBase(dir);
+    track.style.transform = 'translate3d(' + (-step * W) + 'px,0,0)';
 
-    var curDx = Number(fromDx) || 0;
-    var startTx = dir > 0 ? Math.min(0, curDx) : (-W + Math.max(0, curDx));
-    var endTx = dir > 0 ? -W : 0;
-    track.style.transition = 'none';
-    track.style.transform = 'translate3d(' + startTx + 'px,0,0)';
-    void track.offsetWidth;
-    track.style.transition = '';
-    sheet.classList.remove('dragging');
+    pendingNav = { item: nextItem, idx: nextIdx, step: step };
     updateNavBar();
-    track.style.transform = 'translate3d(' + endTx + 'px,0,0)';
-
-    pendingNav = { item: nextItem, idx: nextIdx };
-    slideTimer = setTimeout(function () {
-      commitPendingNav();
-    }, fromSwipe ? 255 : 235);
+    scheduleCommit(320);
   }
 
   function saveCurrentNote(silent) {
@@ -2523,8 +2644,10 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     detailList = [];
     detailPos = -1;
     resetScrollerInline();
-    resetTrackToRest();
+    layoutSlotsAtRest();
     sheet.classList.remove('dragging');
+    sheet.classList.remove('track-dragging');
+    openAnimToken++;
     sheet.style.transition = '';
     sheet.style.transform = '';
     sheet.style.opacity = '';
@@ -2545,30 +2668,176 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
   }
 
   /* ---------- 我的页：统计、进度、列表 ---------- */
-  function generateSummary() {
-    var totalMastered = state.done.length;
-    var totalNotes = Object.keys(state.notes).filter(function (k) { return state.notes[k]; }).length;
-    var parts = CHS.map(function (c) {
-      var list = DATA.filter(function (it) { return it.ch === c.key; });
-      var m = list.filter(function (it) { return hasDone(it.id); }).length;
-      var f = state.fav.filter(function (id) { return BY_ID[id] && BY_ID[id].ch === c.key; }).length;
-      return { name: c.name, full: c.full, done: m, total: list.length, fav: f, pct: list.length ? Math.round(m / list.length * 100) : 0 };
-    });
-    var N = DATA.length;
-    if (!state.history.length) {
-      $('ai-text').textContent = '还没有抽题记录。回到「刷题」页点一下“随机抽一题”，先做 10 道高数或精练 2 段当代中国四级翻译热身吧。';
-      return;
+  var summaryInit = false, aiBtnTimer = null, recentSummaries = [];
+
+  function pickRand(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function buildSummaryText() {
+    var validDone = state.done.filter(function (id) { return !!BY_ID[id]; });
+    var validFav = state.fav.filter(function (id) { return !!BY_ID[id]; });
+    var noteKeys = Object.keys(state.notes).filter(function (k) { return state.notes[k] && BY_ID[k]; });
+    var validHist = state.history.filter(function (id) { return BY_ID[id]; });
+    var totalM = validDone.length;
+    var hour = new Date().getHours();
+
+    var tipsMap = {
+      math: [
+        '高数千万别只盯着解析觉得“看懂了”就翻篇，把答案盖住自己重算一遍才算数。积分换元记得上下限跟着换，微分方程别漏常数 C。',
+        '高数想少丢分，草稿纸写整齐点最管用。像分部积分的正负号、上下限代入顺序这种小地方，错一次就在笔记里留句提醒。',
+        '计算题可以掐着点做，一道卡超过五分钟还没思路就先去看提示，回头再自己独立补一遍，比死磕半小时更划算。',
+        '复习高数别老挑自己会的题型刷，留着那两三道算错过的题隔两天再做一次，能独立算对才是真掌握了。'
+      ],
+      trans: [
+        '四级翻译不用追求句子多花哨，先把主谓宾摆对，中文长句该拆两句就拆两句。常考词块攒在笔记里每天扫两眼就熟了。',
+        '练翻译最好真拿笔限时写一遍再对译文，光在脑子里默翻很容易漏时态和单复数。对完答案专挑卡壳的那两三个词记下来就行。',
+        '当代中国题材翻译先想清楚每句“谁做了什么”，再决定主动还是被动。宁可句子短一点写通顺，也别硬堆很长的从句。',
+        '背词块的时候顺手连着搭配一起记，比如不只记“绿色”，而是连“低碳发展”“节能减排”整组记，下笔时才不会只蹦单词。'
+      ],
+      chem: [
+        '普化最容易丢分的其实是细节：这本书热力学约定 ΔU = Q + W，要是老师课上讲法不同记得先换算；写平衡表达式前看清物质状态。',
+        '普化算 pH 或平衡转化率之前，先问自己一句“能不能近似、K 和 Q 谁大”，这一步想明白了后面基本就是算术。',
+        '普化计算题写完扫一眼单位和数量级，很多算错的地方一眼就能逮到。简短的错因记在题目笔记里，比只看解析印象深。',
+        '电化学和酸碱平衡别混在一起刷晕，今天就把一个专题的公式来龙去脉理清，比囫囵吞枣刷三章强。'
+      ]
+    };
+    var genericTips = [
+      '偏记忆的内容别一上来就逐字硬背，先合上书自己试着列个两三点提纲，能用自己的话把意思说顺，再去补规范表述会轻松很多。',
+      '复习这类题建议先看题干想关键词，卡住再瞄一眼答案的第一个要点，顺着提示往下推，比直接通读答案记得牢。',
+      '每天固定抽十分钟把之前标过的收藏题翻一遍，不用多，三五道就够，反复见面自然就记住了。'
+    ];
+    function tipFor(chKey) {
+      return tipsMap[chKey] ? pickRand(tipsMap[chKey]) : pickRand(genericTips);
     }
-    var weakest = parts.slice().sort(function (a, b) { return a.pct - b.pct || b.total - a.total; })[0];
-    var topCh = parts.slice().sort(function (a, b) { return b.done - a.done; })[0];
-    var text = '本轮已抽题 ' + state.draws + ' 次，今日覆盖 ' + state.today.ids.length + ' 题，累计标记掌握 ' + totalMastered + ' 题（占全部 ' + N + ' 题的 ' +
-      Math.round(totalMastered / N * 100) + '%），收藏 ' + state.fav.length + ' 题，写了 ' + totalNotes + ' 条错题/翻译笔记。';
-    if (topCh.done > 0) text += '目前下功夫最多的是「' + topCh.name + '」（已掌握 ' + topCh.done + '/' + topCh.total + '）。';
-    text += '从掌握率看，「' + weakest.full + '」当前掌握率 ' + weakest.pct + '%（' + weakest.done + '/' + weakest.total + '）相对最薄弱，建议优先刷它的未掌握题；';
-    if (weakest.name === '高数') text += '计算题务必在草稿纸上写全步骤，定积分注意上下限换元与对称性，微分方程别漏通解常数 C。';
-    else if (weakest.name === '四级翻译') text += '四级翻译全部聚焦当代中国五大主题，建议每段先限时自译再逐句对比参考译文，把不会的地道词块（如乡村振兴、新质生产力、碳中和）记进翻译笔记反复复现。';
-    else if (weakest.name === '普化') text += '普化按教材六组章节刷，注意 ΔU = Q + W 符号约定、K 与 Q 判据、pH 近似条件；第6+7章原子与化学键合并突破。';
-    $('ai-text').textContent = text;
+
+    // 完全还没抽过题
+    if (!validHist.length && state.draws === 0) {
+      return pickRand([
+        '还没开始抽题呢。先回「刷题」随手抽两道试试手感，不用给自己定什么大目标，把第一道题点开看看就算热身了。',
+        '这儿还空着呢，我的建议很简单：先去抽三道题，不会也没关系，先摸摸底知道自己哪块发怵，回头再帮你参谋。',
+        '与其在这儿看统计，不如先去抽一道题点开看看。做完一道回来点个「已掌握」，看着进度动起来会很有劲头。',
+        '刚开始不用贪多，先挑你最想先搞定的那一科抽五道题过一遍，做完心里就有谱了。点下面的按钮我会一直帮你换思路。',
+        '学习这事最怕想太多不动手。现在就去刷三道题热热身吧，哪怕只做对一道，今天也算开张了。',
+        '现在题库还是新的，建议从你最拿手的一科先抽两道找找自信，顺手了再碰容易头疼的科目。',
+        '不用纠结从哪开始，闭着眼睛先抽一道点开看五分钟。有了一道具体的题在眼前，比空想复习计划有用得多。',
+        '刚打开页面的时候最容易犹豫，给你个小建议：今天先定个小目标，高数或普化先独立做完三道题，做完就可以安心休息一会儿。'
+      ]);
+    }
+
+    var parts = CHS.map(function (c) {
+      var all = DATA.filter(function (it) { return it.ch === c.key; });
+      var m = all.filter(function (it) { return hasDone(it.id); }).length;
+      var drawnInCh = validHist.filter(function (id) { return BY_ID[id].ch === c.key; }).length;
+      var recentSubs = [];
+      validHist.slice(0, 12).forEach(function (id) {
+        var it = BY_ID[id];
+        if (it.ch === c.key && it.sub && recentSubs.indexOf(it.sub) < 0 && recentSubs.length < 2) recentSubs.push(it.sub);
+      });
+      return { key: c.key, name: c.name, total: all.length, done: m, drawn: drawnInCh, subs: recentSubs };
+    });
+
+    var activeCh = parts.slice().sort(function (a, b) { return b.done - a.done || b.drawn - a.drawn; })[0];
+    var focusCh = parts.filter(function (p) { return p.drawn > 0; }).sort(function (a, b) {
+      return (a.done / a.drawn) - (b.done / b.drawn) || b.drawn - a.drawn;
+    })[0] || activeCh;
+    var freshCh = parts.filter(function (p) { return p.done === 0 && p.drawn <= 1; }).sort(function (a, b) { return a.drawn - b.drawn; })[0];
+    var favN = validFav.length, noteN = noteKeys.length;
+
+    var p1 = '', p2 = '';
+    if (totalM === 0) {
+      var subsTxt = focusCh.subs.length ? '（像「' + focusCh.subs.join('」「') + '」这类）' : '';
+      p1 = pickRand([
+        '最近已经抽了 ' + state.draws + ' 道题，主要在看「' + focusCh.name + '」' + subsTxt + '，不过还没标过「已掌握」——是刚粗粗过了一遍，还是看完解析觉得还有点绕？',
+        '你前前后后抽了 ' + state.draws + ' 次题了，大多是「' + focusCh.name + '」' + subsTxt + '。现在还没标掌握也不用慌，刚第一轮这样很正常。',
+        '看得出来你抽题挺积极的，已经翻过 ' + state.draws + ' 次了，最近偏爱看「' + focusCh.name + '」。不过别光追求翻了多少页，停下来消化几道才扎实。',
+        '这阵子抽题集中在「' + focusCh.name + '」上（抽了 ' + state.draws + ' 次），但标记掌握的还挂着零。要不咱们先停下来把做过的几道吃透？',
+        '翻题记录已经攒了 ' + state.draws + ' 条啦，最近跟「' + focusCh.name + '」打交道最多' + subsTxt + '。要是觉得知识点有点散，先收一收，专攻两三道错题。'
+      ]);
+    } else {
+      var pct = Math.round(totalM / DATA.length * 100);
+      var prog = pickRand([
+        '手里已经有 ' + totalM + ' 道题稳稳标了「会了」（约占题库 ' + pct + '%），',
+        '一步一个脚印，现在已经拿下 ' + totalM + ' 道了，',
+        '抽了 ' + state.draws + ' 次下来，真正消化并标了掌握的有 ' + totalM + ' 题，',
+        '目前标记掌握的题攒到了 ' + totalM + ' 道，'
+      ]);
+      var strLine = activeCh.done > 0
+        ? pickRand([
+            '其中「' + activeCh.name + '」最有底气，拿下了 ' + activeCh.done + ' 题' + (activeCh.subs.length ? '（像' + activeCh.subs.join('、') + '）' : '') + '。',
+            '「' + activeCh.name + '」是你现在的强项，贡献了 ' + activeCh.done + ' 题掌握量。',
+            '看得出你在「' + activeCh.name + '」上花的心思最多，已经啃下 ' + activeCh.done + ' 题了。'
+          ])
+        : '最近各科目都有在翻，节奏还算匀称。';
+      p1 = prog + strLine;
+    }
+
+    var bank = [];
+    if (favN + noteN >= 3) {
+      bank.push('你攒了 ' + favN + ' 条收藏和 ' + noteN + ' 条笔记，这些可都是自己卡过的坎，先翻它们复习，比闷头抽新题值多了。');
+      bank.push('收藏夹和笔记里已经躺了 ' + (favN + noteN) + ' 条记录了，别忘了它们是给你自己看的——睡前花十分钟扫一遍，印象会深很多。');
+    }
+    if (focusCh.drawn >= 4 && focusCh.done < focusCh.drawn * 0.35) {
+      bank.push('建议今天先别一味抽新的了，从「' + focusCh.name + '」抽过的题里挑 3 道盖住答案重做一遍，算得顺就当场标掌握，心里踏实很多。');
+      bank.push('「' + focusCh.name + '」你抽过不少但标掌握的还不多，与其继续往下刷，不如把最近抽到的几道掰开揉碎弄懂。');
+    }
+    if (freshCh && activeCh.done >= 5) {
+      bank.push('「' + activeCh.name + '」有点底子了，要是学累了想换换脑子，就抽两道「' + freshCh.name + '」探探底，别拖到考前才第一次见它。');
+      bank.push('接下来可以从「' + activeCh.name + '」挪一小步到「' + freshCh.name + '」，每天碰一点点，比最后突击压力小得多。');
+    }
+    bank.push('接下来要是还有一小时左右的整块时间，就专挑一科认真刷 8 道左右，别几科来回跳着看，这样印象深得多。');
+    bank.push('今天抽过的题里挑两三道最难的再看一眼解析思路，合上答案自己复述一遍，比单纯刷新题更能查漏补缺。');
+    if (hour >= 20 || hour < 6) {
+      bank.push('这会儿也不早了，睡前别硬磕新难题了，翻翻白天标过的收藏和笔记，带着已经弄懂的东西休息效率更高。');
+    }
+
+    var pickedBank = pickRand(bank);
+    var bridge = (focusCh.name !== activeCh.name && totalM > 0 && pickedBank.indexOf(focusCh.name) < 0)
+      ? pickRand(['另外「' + focusCh.name + '」也别完全放着不管：', '顺便提一句「' + focusCh.name + '」，趁还没落下太多抓紧一点：', '至于还没太发力的「' + focusCh.name + '」，我的建议是：'])
+      : '';
+    p2 = pickedBank + bridge + tipFor(focusCh.key || activeCh.key);
+    if (noteN >= 1 && (favN + noteN) < 3 && Math.random() < 0.35) {
+      p2 = '你写的笔记别忘了常回头看看，尤其是亲手写下的那句错因，往往比解析还对症。' + p2;
+    }
+    return p1 + '\n\n' + p2;
+  }
+
+  function applySummaryText(text) {
+    var el = $('ai-text');
+    el.textContent = text;
+    el.classList.remove('ai-pop');
+    void el.offsetWidth;
+    el.classList.add('ai-pop');
+    var now = new Date();
+    var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var mode = $('ai-mode');
+    if (mode) mode.textContent = '本地复盘 · ' + hm;
+  }
+
+  function generateSummary(fromClick) {
+    if (fromClick && fromClick.type !== 'click') fromClick = false;
+    var next = '', cur = $('ai-text').textContent;
+    for (var i = 0; i < 80; i++) {
+      next = buildSummaryText();
+      if (next !== cur && recentSummaries.indexOf(next) < 0) break;
+    }
+    recentSummaries.push(next);
+    if (recentSummaries.length > 8) recentSummaries.shift();
+    applySummaryText(next);
+    summaryInit = true;
+
+    if (fromClick) {
+      var btn = $('ai-gen-btn');
+      if (btn) {
+        btn.textContent = '已换一版 ✓';
+        btn.classList.add('is-flash');
+        if (aiBtnTimer) clearTimeout(aiBtnTimer);
+        aiBtnTimer = setTimeout(function () {
+          btn.textContent = '换一版建议';
+          btn.classList.remove('is-flash');
+        }, 1100);
+      }
+    }
   }
 
   function renderProfileAndLists() {
@@ -2687,12 +2956,11 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
 
   function bindSheetSwipe() {
     var sheet = $('detail-sheet');
-    var scroller = sheet.querySelector('.sheet-scroll');
-    var track = $('d-track');
     var grab = sheet.querySelector('.sheet-grabber');
-    var lead = sheet.querySelector('.sheet-lead');
+    var leadSel = '.sheet-lead';
+    var track = $('d-track');
     var active = false, isTouch = false, touchId = null, targetEl = null;
-    var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, swipeDir = 1, startScrollTop = 0;
+    var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, startScrollTop = 0, baseTx = 0;
     var hist = [], suppressClickUntil = 0, lastTouchTs = 0;
 
     function isInteractive(t) {
@@ -2702,16 +2970,49 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
       try { var s = window.getSelection(); if (s && s.rangeCount) s.removeAllRanges(); } catch (e) {}
     }
 
+    // 中断未完成的过渡：冻结在当前屏幕位置，保持左中右三卡槽与当前位移严格对应，手指零瞬移接管
+    function freezeTrackAtCurrent() {
+      var tx = readTrackTx();
+      var W = slotWidth();
+      var s = ensureSlots();
+      if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+      var hadPending = !!pendingNav;
+      // 若上一段切题已滑过中点很多、且手指松在半途，仍以原 current 为基准（三卡内容未变），仅把轨道钉在当前位置
+      pendingNav = null;
+      track.style.transition = 'none';
+      track.style.transform = 'translate3d(' + tx + 'px,0,0)';
+      s.l.style.left = (-W) + 'px';
+      s.m.style.left = '0px';
+      s.r.style.left = W + 'px';
+      void track.offsetWidth;
+      sheet.classList.remove('track-dragging');
+      return tx;
+    }
+
+    // 阻尼限幅：最大位移永远不超过 0.98W，保证屏幕 [0,W] 始终被三张真实卡片完整覆盖，绝无露白跳变
+    function applyRubber(rawTx, W, n) {
+      if (n <= 1) {
+        var sign0 = rawTx < 0 ? -1 : 1;
+        return sign0 * W * 0.12 * (1 - Math.exp(-Math.abs(rawTx) / (W * 0.12)));
+      }
+      var sign = rawTx < 0 ? -1 : 1;
+      var ax = Math.abs(rawTx);
+      var linear = W * 0.55, cap = W * 0.98;
+      if (ax <= linear) return rawTx;
+      var damped = linear + (cap - linear) * (1 - Math.exp(-(ax - linear) / ((cap - linear) * 1.8)));
+      return sign * damped;
+    }
+
     function beginGesture(x, y, touchMode, id, el) {
       if (isInteractive(el)) return false;
       if (!detailItem || $('detail-overlay').style.display === 'none') return false;
       clearSel();
-      // 若上一次翻页还在收尾，立即落定保证连续操作不丢步
-      commitPendingNav();
 
+      baseTx = freezeTrackAtCurrent();
       active = true; isTouch = touchMode; touchId = id; targetEl = el;
-      sx = x; sy = y; dx = 0; dy = 0; axis = null; swipeDir = 1;
-      startScrollTop = scroller.scrollTop || 0;
+      sx = x; sy = y; dx = 0; dy = 0; axis = null;
+      var midEl = ensureSlots().m;
+      startScrollTop = midEl ? (midEl.scrollTop || 0) : 0;
       hist = [{ x: x, t: performance.now() }];
       return true;
     }
@@ -2726,29 +3027,19 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
 
       if (!axis) {
         if (adx < 8 && ady < 8) return;
-        // 横向判定：斜向约 50° 内都算横滑
         if (adx >= 8 && adx > ady * 0.8) {
           axis = 'x';
-          swipeDir = dx < 0 ? 1 : -1;
           clearSel();
-          if (slideTimer || pendingNav) commitPendingNav();
-          var n = detailList.length;
-          if (n > 1) {
-            var previewIdx = (detailPos + swipeDir) % n;
-            if (previewIdx < 0) previewIdx += n;
-            renderPeek(BY_ID[detailList[previewIdx]], swipeDir);
-          } else {
-            renderPeek(detailItem, swipeDir);
-          }
-          placeTrackBase(swipeDir);
-          sheet.classList.add('dragging');
+          // 横滑只加 track-dragging（仅关轨道 transition），绝不加 sheet 的 .dragging（那会触发 slideUp 重播）
+          sheet.classList.add('track-dragging');
         } else if (ady >= 8) {
-          var fromHandle = (grab && grab.contains(targetEl)) || (lead && lead.contains(targetEl));
+          var fromHandle = (grab && grab.contains(targetEl)) || (targetEl && targetEl.closest && targetEl.closest(leadSel));
           if (fromHandle || (dy > 0 && startScrollTop <= 2)) {
             axis = 'y';
+            sheet.style.animation = 'none';
             sheet.classList.add('dragging');
           } else {
-            axis = 'scroll'; // 交给原生纵向滚动，不干预
+            axis = 'scroll';
           }
         } else {
           return;
@@ -2756,13 +3047,11 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
       }
 
       if (axis === 'x') {
-        // 关键：非被动 touchmove 里 preventDefault，阻止安卓浏览器接管手势导致 touchcancel
         if (evt && evt.cancelable) evt.preventDefault();
-        var W = trackWidth();
-        var tx = swipeDir > 0 ? Math.min(0, dx) : Math.max(-W, -W + dx);
+        var W = slotWidth();
+        var tx = applyRubber(baseTx + dx, W, detailList.length);
         track.style.transform = 'translate3d(' + tx + 'px,0,0)';
-        var effAbs = swipeDir > 0 ? -Math.min(0, dx) : Math.max(0, dx);
-        updateSwipeHint(swipeDir > 0 ? -effAbs : effAbs);
+        updateSwipeHint(tx);
       } else if (axis === 'y') {
         if (evt && evt.cancelable) evt.preventDefault();
         var cy = Math.max(0, dy);
@@ -2781,7 +3070,6 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
       if (curAxis === 'x' || Math.abs(curDx) > 10) suppressClickUntil = Date.now() + 120;
 
       if (curAxis === 'x') {
-        // 以最后一次移动采样时间为锚点、最近 130ms 样本整体求平均速度（抗浏览器事件合并抖动）
         var vx = 0, nowT = performance.now();
         var lastT = hist.length ? hist[hist.length - 1].t : nowT;
         var dwellMs = nowT - lastT;
@@ -2793,31 +3081,25 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
           }
           if (lastT > ref.t + 4) vx = (hist[hist.length - 1].x - ref.x) / (lastT - ref.t);
         }
-        var dirDx = swipeDir > 0 ? curDx : -curDx; // 负数表示朝翻页方向拉的距离
-        var alongPx = -dirDx;
-        var alongV = swipeDir > 0 ? -vx : vx;
-        var canSwitch = detailList.length > 1 &&
-          ((alongPx >= 44) || (alongPx >= 20 && alongV >= 0.16) || (cancelled && alongPx >= 40));
-        if (canSwitch) {
-          // 左滑下一题传负 dx，右滑上一题 navDetail(-1) 内部按方向取起点
-          var passDx = swipeDir > 0 ? -alongPx : alongPx;
-          sheet.classList.remove('dragging');
-          navDetail(swipeDir, true, passDx);
-        } else {
-          // 回弹到当前题
-          var W = trackWidth();
-          track.style.transition = '';
-          track.style.transform = swipeDir > 0 ? 'translate3d(0px,0,0)' : ('translate3d(' + (-W) + 'px,0,0)');
-          updateNavBar();
-          setTimeout(function () {
-            if (!active && !slideTimer) {
-              sheet.classList.remove('dragging');
-              resetTrackToRest();
-            }
-          }, 270);
+        var W = slotWidth();
+        var totalTx = applyRubber(baseTx + curDx, W, detailList.length);
+        var vNext = -vx;
+        var step = 0;
+        if (!cancelled && detailList.length > 1) {
+          if (Math.abs(vx) >= 0.38 && dwellMs < 90) {
+            var flickStep = vNext > 0 ? 1 : -1;
+            if (!((flickStep > 0 && totalTx > W * 0.42) || (flickStep < 0 && totalTx < -W * 0.42))) step = flickStep;
+          }
+          if (!step) {
+            if (totalTx <= -44 || (totalTx <= -20 && vNext >= 0.16) || totalTx <= -W * 0.28) step = 1;
+            else if (totalTx >= 44 || (totalTx >= 20 && vNext <= -0.16) || totalTx >= W * 0.28) step = -1;
+          }
         }
+        track.style.transition = '';
+        navDetail(step, true);
       } else if (curAxis === 'y') {
         sheet.classList.remove('dragging');
+        sheet.style.animation = 'none';
         if (!cancelled && curDy > 95) {
           closeDetail();
         } else {
@@ -2827,14 +3109,14 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
           setTimeout(function () { if (!active && !sheet.classList.contains('dragging')) sheet.style.transition = ''; }, 260);
         }
       } else {
-        sheet.classList.remove('dragging');
-        sheet.style.transform = '';
-        sheet.style.opacity = '';
-        sheet.style.transition = '';
+        sheet.classList.remove('track-dragging');
+        track.style.transition = '';
+        if (Math.abs(baseTx) > 1) track.style.transform = 'translate3d(0px,0,0)';
+        updateNavBar();
       }
     }
 
-    // --- 触屏通道（原生 TouchEvent + 非被动 touchmove，杜绝 pointercancel 卡死） ---
+    // --- 触屏通道 ---
     sheet.addEventListener('touchstart', function (e) {
       lastTouchTs = Date.now();
       if (active && !isTouch) return;
@@ -2872,7 +3154,7 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     window.addEventListener('touchend', function (e) { onTouchFinish(e, false); }, { passive: true });
     window.addEventListener('touchcancel', function (e) { onTouchFinish(e, true); }, { passive: true });
 
-    // --- 鼠标通道（桌面预览拖拽，按下即防选中） ---
+    // --- 鼠标通道 ---
     sheet.addEventListener('mousedown', function (e) {
       if (Date.now() - lastTouchTs < 700) return;
       if (e.button !== 0) return;
@@ -2891,8 +3173,19 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     });
     window.addEventListener('blur', function () { if (active) endGesture(true); });
 
+    track.addEventListener('transitionend', function (e) {
+      if (e.target === track && e.propertyName === 'transform' && pendingNav && !active) {
+        commitPendingNav();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (!detailItem || active || pendingNav) return;
+      layoutSlotsAtRest();
+    });
+
     sheet.addEventListener('selectstart', function (e) {
-      if (active || sheet.classList.contains('dragging')) e.preventDefault();
+      if (active || sheet.classList.contains('track-dragging') || sheet.classList.contains('dragging')) e.preventDefault();
     });
     sheet.addEventListener('click', function (e) {
       if (Date.now() < suppressClickUntil) {
@@ -2912,7 +3205,7 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
       b.classList.toggle('active', b.getAttribute('data-page') === page);
     });
     if (page === 'me') {
-      generateSummary();
+      if (!summaryInit) generateSummary(false);
       renderProfileAndLists();
     }
     window.scrollTo(0, 0);
@@ -3037,10 +3330,16 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     });
 
     // 笔记
-    $('d-note-input').addEventListener('input', function () {
-      $('d-note-count').textContent = $('d-note-input').value.length + ' / 200';
+    $('detail-sheet').addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'd-note-input') {
+        $('d-note-count').textContent = e.target.value.length + ' / 200';
+      }
     });
-    $('d-note-save').onclick = function () { saveCurrentNote(false); };
+    $('detail-sheet').addEventListener('click', function (e) {
+      if (e.target && (e.target.id === 'd-note-save' || (e.target.closest && e.target.closest('#d-note-save')))) {
+        saveCurrentNote(false);
+      }
+    });
 
     // 掌握与收藏
     $('d-done').onclick = function () {
