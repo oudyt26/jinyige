@@ -1131,9 +1131,6 @@ body[data-theme="night"] .tool-tab.active{box-shadow:0 4px 14px rgba(0,0,0,.36),
 /* 精修覆盖 */
 .payload-body{border-left:none!important;padding-left:0!important}
 .sheet-lead,.sheet-cat,.card-eyebrow,.sheet-grabber{user-select:none;-webkit-user-select:none}
-.bottom-nav .nav-item{font-size:11px;line-height:1.3}
-.bottom-nav .nav-item span{height:22px}
-.bottom-nav .nav-item.active::before{display:none}
 .nav-label{font-style:normal;position:relative;z-index:1}
 
 /* 弹层还原用户原版：模板 slideUp .32s cubic-bezier(.2,.8,.3,1) + 原版毛玻璃与遮罩 */
@@ -1189,37 +1186,18 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
 #draw-card{animation:none}
 #draw-card.refresh{animation:flipNew .45s cubic-bezier(.2,.8,.3,1)}
 
-/* 主页正面卡片四向手势：印章提示与方向反馈（GPU transform+opacity） */
-#draw-card{touch-action:none;will-change:transform}
-#draw-card.card-gesturing{transition:none!important;animation:none!important;
-  box-shadow:0 20px 44px rgba(38,30,22,.18),var(--glass-shadow)}
-#draw-card.ready-fav{border-color:color-mix(in srgb,#d9534f 65%,transparent);
-  box-shadow:0 18px 40px rgba(217,83,79,.18)}
-#draw-card.ready-done{border-color:color-mix(in srgb,#2f8f5b 65%,transparent);
-  box-shadow:0 18px 40px rgba(47,143,91,.18)}
-.card-swipe-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:6;
-  padding:9px 20px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.6px;white-space:nowrap;
-  pointer-events:none;opacity:0;box-shadow:0 10px 26px rgba(0,0,0,.16);
-  transition:opacity .13s ease;backdrop-filter:none}
-.card-swipe-badge.show{opacity:.96}
-.card-swipe-badge.ready{opacity:1}
-.card-swipe-badge.b-next{background:#2f5f8f;color:#fff}
-.card-swipe-badge.b-prev{background:#5a6472;color:#fff}
-.card-swipe-badge.b-fav{background:#d9534f;color:#fff}
-.card-swipe-badge.b-done{background:#2f8f5b;color:#fff}
+/* 底部导航恢复原版 iOS 毛玻璃胶囊样式，仅把位置调低贴近屏幕底边 */
+.bottom-nav{bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
+.toast{bottom:92px}
+#app{padding-bottom:126px}
 
-/* 底部悬浮导航栏压矮重做：46px 单行横排紧凑胶囊，不挡底部统计 */
-.bottom-nav{height:48px!important;padding:4px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
-  width:auto!important;min-width:232px!important;max-width:296px!important;gap:4px!important;border-radius:999px!important;
-  box-shadow:0 8px 26px rgba(30,25,20,.14),inset 0 1px 0 var(--glass-border)!important}
-.bottom-nav .nav-item{flex:1;flex-direction:row!important;align-items:center;justify-content:center;
-  gap:5px!important;padding:0 14px!important;height:38px;font-size:12px!important;line-height:1!important;border-radius:999px}
-.bottom-nav .nav-item em.nav-label{font-size:12px!important;font-style:normal;font-weight:600;line-height:1;letter-spacing:.5px}
-.bottom-nav .nav-item span{height:16px!important}
-.bottom-nav .nav-item span svg{width:16px!important;height:16px!important}
-.bottom-nav .nav-item.active span{transform:none!important}
-.bottom-nav .nav-item.active::before{display:block;inset:0;background:var(--nav-active)}
-.toast{bottom:70px}
+/* 页面下部悬浮的第二个「随机抽一题」按钮：沿用主按钮主题渐变配色 */
+#float-draw-btn{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:39;
+  padding:11px 19px;font-size:13px;letter-spacing:.6px;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .2s,box-shadow .2s,opacity .2s}
+#float-draw-btn:active{transform:scale(.95)}
+body.detail-open #float-draw-btn,body:not(.on-explore) #float-draw-btn{opacity:0;pointer-events:none;transform:translateY(8px)}
 
 /* 翻译参考译文 / 简答要点 / 论述范文排版 */
 .ans-translation{font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.85;color:var(--ink);word-break:break-word}
@@ -1314,7 +1292,7 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
         <button id="draw-btn" class="draw-btn" type="button"><span class="draw-btn-ico">✧</span> 随机抽一题</button>
         <button id="fav-btn" class="round-btn" type="button" title="收藏这道题" aria-label="收藏这道题">♡</button>
       </div>
-      <p class="draw-hint" id="draw-hint">上滑下一张 · 下滑上一张 · 左滑掌握 · 右滑收藏下一张</p>
+      <p class="draw-hint" id="draw-hint">点击卡片看详解 · 长按预览松手收起</p>
     </section>
 
     <section class="stats-strip">
@@ -1504,7 +1482,7 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
         </div>
         <div class="about-block">
           <h3><span class="about-num">04</span>手势与操作</h3>
-          <p><strong>正面卡片四向滑动</strong>：上滑换下一题（旧卡上飞、新卡升起），下滑退回上一题，左滑标为已掌握并切下一张（绿色盖章左飞），右滑收藏当前题并切下一张（红心盖章右飞）；轻点卡片本身用原版底部上推动画（slideUp）打开详解，长按 0.32 秒即时预览、松手收起。弹层内正文<strong>左右滑动</strong>可逐题切换预览卡片，也可点底部“上一题 / 下一题”或电脑按方向键切换；点遮罩、按 Esc 或下滑顶部抓手关闭。“✓ 已掌握”与“♡ 收藏”点击立即变色。</p>
+          <p><strong>卡片与抽题操作</strong>：轻点卡片用原版底部上推动画（slideUp）打开详解，长按约 0.32 秒即时预览、松手收起；除主按钮外，页面右下方（导航栏上方）还悬浮着第二个主题色「随机抽一题」按钮，单手随时可抽新题。展开详情页内<strong>左右滑动</strong>可切换下一题/上一题预览卡片，也可点底部“上一题 / 下一题”或电脑按方向键切换；点遮罩、按 Esc 或下滑顶部抓手关闭。“✓ 已掌握”与“♡ 收藏”点击立即变色。</p>
         </div>
         <div class="about-block">
           <h3><span class="about-num">05</span>完全离线 · 数据私有</h3>
@@ -1515,6 +1493,7 @@ body[data-theme="night"] .sheet-nav-bar button.armed-hint{color:#1C1B19}
     </div>
   </div>
 
+  <button id="float-draw-btn" class="draw-btn" type="button" aria-label="随机抽一题（悬浮按钮）"><span class="draw-btn-ico">✧</span> 随机抽一题</button>
   <nav class="bottom-nav">
     <button class="nav-item active" type="button" data-page="explore"><span><svg viewBox="0 0 24 24"><path d="M12 3.2 13.9 9.3 20 11.2 13.9 13.1 12 19.2 10.1 13.1 4 11.2 10.1 9.3Z"/></svg></span><em class="nav-label">刷题</em></button>
     <button class="nav-item" type="button" data-page="me"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M5.2 19.4a6.8 6.8 0 0 1 13.6 0"/></svg></span><em class="nav-label">我的</em></button>
@@ -2383,6 +2362,7 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     sheet.style.transform = '';
     sheet.style.opacity = '';
     sheet.style.animation = 'none';
+    document.body.classList.add('detail-open');
     ov.style.display = 'flex';
     void sheet.offsetWidth;
     sheet.style.animation = '';
@@ -2530,6 +2510,7 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
   // 关闭：下滑加速收起 + 遮罩淡出，动画结束后隐藏（重开可安全打断）
   // 完全沿用用户原版「今日一格」关闭：立即收起、清空位移
   function closeDetail() {
+    document.body.classList.remove('detail-open');
     var ov = $('detail-overlay');
     if (ov.style.display === 'none') return;
     saveCurrentNote(true);
@@ -2643,7 +2624,7 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
   /* ---------- 手势：长按展开松手收起 + 下滑关闭 ---------- */
   function bindLongPress() {
     var card = $('draw-card');
-    var timer = null, pid = null, sx = 0, sy = 0, longActive = false, suppressClick = false;
+    var timer = null, pid = null, sx = 0, sy = 0, longActive = false, suppressClick = false, dragFar = false;
     var LONG = 320, TOL = 12;
 
     function cancelTimer() {
@@ -2653,29 +2634,33 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     function endPress(e) {
       if (pid === null || (e && e.pointerId !== pid)) return;
       var wasLong = longActive;
+      var wasDrag = dragFar;
       cancelTimer();
       pid = null;
       longActive = false;
+      dragFar = false;
       if (wasLong) {
         suppressClick = true;
         closeDetail();
         setTimeout(function () { suppressClick = false; }, 150);
+      } else if (wasDrag) {
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 120);
       }
     }
     function onMove(e) {
       if (pid === null || e.pointerId !== pid) return;
-      if (Math.abs(e.clientX - sx) > TOL || Math.abs(e.clientY - sy) > TOL) cancelTimer();
+      if (Math.abs(e.clientX - sx) > TOL || Math.abs(e.clientY - sy) > TOL) { dragFar = true; cancelTimer(); }
     }
 
     card.addEventListener('pointerdown', function (e) {
       if (!currentItem || e.button > 0) return;
       if (window.getSelection && String(window.getSelection()).length > 0) return;
-      pid = e.pointerId; sx = e.clientX; sy = e.clientY; longActive = false;
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; longActive = false; dragFar = false;
       card.classList.add('pressing');
       timer = setTimeout(function () {
         timer = null;
         if (pid === null || !currentItem) return;
-        if (card.classList.contains('card-gesturing')) { cancelTimer(); return; }
         longActive = true;
         card.classList.add('pressing');
         openDetail(currentItem, true);
@@ -2688,7 +2673,6 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
 
     card.addEventListener('click', function () {
       if (suppressClick) { suppressClick = false; return; }
-      if (Date.now() < cardSuppressUntil) return;
       if (!currentItem) return;
       openDetail(currentItem, false);
     });
@@ -2918,374 +2902,9 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     }, true);
   }
 
-  /* ---------- 主页正面卡片四向滑动（带专属动效） ----------
-     ↑ 上滑：下一题（旧卡上飞，新卡从下方顶上来）
-     ↓ 下滑：上一题（当前卡下滑退出，上一题从上方落回）
-     ← 左滑：标为已掌握并下一张（盖章后左飞，新题从右滑入）
-     → 右滑：收藏并下一张（红心盖章后右飞，新题从左滑入）
-  */
-  function bindCardFourWay() {
-    var card = $('draw-card');
-    if (!card) return;
-    var badge = document.createElement('div');
-    badge.className = 'card-swipe-badge';
-    badge.setAttribute('aria-hidden', 'true');
-    card.appendChild(badge);
-    card.addEventListener('animationend', function (e) {
-      if (e.animationName === 'flipNew' || e.animationName === 'flip') card.classList.remove('refresh');
-    });
-
-    var active = false, isTouch = false, touchId = null, busy = false;
-    var sx = 0, sy = 0, dx = 0, dy = 0, axis = null, seq = 0, lastTouchTs = 0;
-    var hist = [], bounceTimer = null;
-
-    function detailIsOpen() { return $('detail-overlay').style.display !== 'none'; }
-    function canStart() {
-      return !!currentItem && !busy && !detailIsOpen() && $('page-explore').style.display !== 'none';
-    }
-
-    // 不触发 refresh 动画的换题（飞入动效由手势本身负责）
-    function drawNextSilent() {
-      var pool = poolCurrent(false);
-      if (!pool.length) {
-        toast(state.onlyUn ? '该板块题目已全部掌握！可关掉“只看未掌握”' : '当前筛选条件下暂无题目');
-        return false;
-      }
-      var item = weightedPick(pool);
-      currentItem = item;
-      state.recent.push(item.id);
-      if (state.recent.length > 40) state.recent = state.recent.slice(-40);
-      save('recent', state.recent);
-      state.history = state.history.filter(function (x) { return x !== item.id; });
-      state.history.unshift(item.id);
-      if (state.history.length > 60) state.history = state.history.slice(0, 60);
-      save('history', state.history);
-      state.draws += 1;
-      save('draws', state.draws);
-      markSeenToday(item.id);
-      $('card-placeholder').style.display = 'none';
-      card.style.display = 'flex';
-      card.classList.remove('refresh');
-      renderCard(item);
-      updateStats();
-      renderRecent();
-      renderSubBar();
-      return true;
-    }
-
-    function findPrevItem() {
-      for (var i = 0; i < state.history.length; i++) {
-        var h = BY_ID[state.history[i]];
-        if (h && currentItem && h.id !== currentItem.id) return h;
-      }
-      return null;
-    }
-
-    function dirMeta() {
-      if (axis === 'h') {
-        if (dx < 0) return { key: 'left', action: 'doneNext', label: '✓ 已掌握 · 下一题', cls: 'b-done', along: -dx };
-        return { key: 'right', action: 'favNext', label: '♥ 收藏 · 下一题', cls: 'b-fav', along: dx };
-      }
-      if (axis === 'v') {
-        if (dy < 0) return { key: 'up', action: 'next', label: '下一题 ›', cls: 'b-next', along: -dy };
-        return { key: 'down', action: 'prev', label: '‹ 上一题', cls: 'b-prev', along: dy };
-      }
-      return null;
-    }
-
-    function pastThreshold(along, v, cancelled) {
-      if (cancelled) return false;
-      return along >= 50 || (along >= 20 && v >= 0.22);
-    }
-
-    function calcAlongV(info) {
-      var now = performance.now();
-      var lastT = hist.length ? hist[hist.length - 1].t : now;
-      if (hist.length < 2 || now - lastT > 90) return 0;
-      var ref = hist[0];
-      for (var k = hist.length - 1; k >= 0; k--) {
-        if (lastT - hist[k].t <= 120) ref = hist[k];
-        else break;
-      }
-      if (lastT <= ref.t + 4) return 0;
-      var endP = info.along;
-      var startP = alongOf(hist[0].x, hist[0].y, info.key);
-      for (var m = 0; m < hist.length; m++) {
-        if (hist[m].t === ref.t) { startP = alongOf(hist[m].x, hist[m].y, info.key); break; }
-      }
-      return Math.max(0, (endP - startP) / (lastT - ref.t));
-    }
-
-    function alongOf(px, py, key) {
-      if (key === 'left') return -(px - sx);
-      if (key === 'right') return px - sx;
-      if (key === 'up') return -(py - sy);
-      return py - sy;
-    }
-
-    function paintFollow() {
-      var info = dirMeta();
-      var deg = axis === 'h' ? Math.max(-5, Math.min(5, dx * 0.028)) : 0;
-      card.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) rotate(' + deg.toFixed(2) + 'deg)';
-      if (!info || info.along < 6) {
-        badge.className = 'card-swipe-badge';
-        card.classList.remove('ready-fav', 'ready-done');
-        return;
-      }
-      badge.textContent = info.label;
-      badge.className = 'card-swipe-badge show ' + info.cls;
-      badge.style.transform = 'translate(-50%,-50%) rotate(' + (-deg).toFixed(2) + 'deg)' + (pastThreshold(info.along, 0, false) ? ' scale(1.1)' : '');
-      var ready = pastThreshold(info.along, 0, false);
-      badge.classList.toggle('ready', ready);
-      card.classList.toggle('ready-fav', ready && info.action === 'favNext');
-      card.classList.toggle('ready-done', ready && info.action === 'doneNext');
-    }
-
-    function resetBadgeInline() {
-      badge.style.transition = '';
-      badge.style.transform = '';
-      badge.style.opacity = '';
-    }
-
-    function applyStateAndRender(actionKey) {
-      var target = currentItem;
-      if (actionKey === 'favNext') {
-        if (target && !hasFav(target.id)) { state.fav.push(target.id); save('fav', state.fav); }
-        drawNextSilent();
-        var fb = $('fav-btn');
-        if (fb && fb.animate) {
-          fb.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.32)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
-        }
-        renderProfileAndLists();
-        toast('♥ 已收藏这张，下一题');
-      } else if (actionKey === 'doneNext') {
-        if (target && !hasDone(target.id)) { state.done.push(target.id); save('done', state.done); }
-        drawNextSilent();
-        renderProfileAndLists();
-        toast('✓ 已标为掌握，下一题');
-      } else if (actionKey === 'prev') {
-        var prev = findPrevItem();
-        if (prev) {
-          currentItem = prev;
-          state.history = state.history.filter(function (x) { return x !== prev.id; });
-          state.history.unshift(prev.id);
-          save('history', state.history);
-          if (state.recent.indexOf(prev.id) < 0) { state.recent.push(prev.id); save('recent', state.recent); }
-          renderCard(prev);
-          updateStats();
-          renderRecent();
-          renderSubBar();
-        }
-      } else {
-        drawNextSilent();
-      }
-    }
-
-    function executeFlight(actionKey, currentTf) {
-      seq++;
-      var mySeq = seq;
-      busy = true;
-      card.classList.add('card-gesturing');
-      card.classList.remove('ready-fav', 'ready-done');
-
-      var outFrames, inFrames, stampTxt = '', stampCls = '';
-      if (actionKey === 'next') {
-        outFrames = [{ transform: currentTf, opacity: 1 }, { transform: 'translate3d(0,-330px,0) scale(.96)', opacity: 0 }];
-        inFrames = [{ transform: 'translate3d(0,125px,0)', opacity: 0 }, { transform: 'translate3d(0,0,0)', opacity: 1 }];
-      } else if (actionKey === 'prev') {
-        outFrames = [{ transform: currentTf, opacity: 1 }, { transform: 'translate3d(0,250px,0)', opacity: 0 }];
-        inFrames = [{ transform: 'translate3d(0,-110px,0)', opacity: 0 }, { transform: 'translate3d(0,0,0)', opacity: 1 }];
-      } else if (actionKey === 'doneNext') {
-        stampTxt = '✓ 已掌握'; stampCls = 'b-done';
-        outFrames = [{ transform: currentTf, opacity: 1 }, { transform: 'translate3d(-470px,0,0) rotate(-11deg)', opacity: 0 }];
-        inFrames = [{ transform: 'translate3d(235px,0,0)', opacity: 0 }, { transform: 'translate3d(0,0,0)', opacity: 1 }];
-      } else {
-        stampTxt = '♥ 已收藏'; stampCls = 'b-fav';
-        outFrames = [{ transform: currentTf, opacity: 1 }, { transform: 'translate3d(470px,0,0) rotate(11deg)', opacity: 0 }];
-        inFrames = [{ transform: 'translate3d(-235px,0,0)', opacity: 0 }, { transform: 'translate3d(0,0,0)', opacity: 1 }];
-      }
-
-      function stepOut() {
-        if (mySeq !== seq) return;
-        var swapped = false;
-        var finishSwap = function () {
-          if (swapped || mySeq !== seq) return;
-          swapped = true;
-          badge.className = 'card-swipe-badge';
-          resetBadgeInline();
-          applyStateAndRender(actionKey);
-          card.style.transform = '';
-          card.style.opacity = '';
-          if (card.animate) {
-            var inA = card.animate(inFrames, { duration: 310, easing: 'cubic-bezier(.18,.88,.3,1)' });
-            var finishedIn = false;
-            var cleanIn = function () {
-              if (finishedIn) return;
-              finishedIn = true;
-              if (mySeq === seq) { card.classList.remove('card-gesturing'); busy = false; }
-            };
-            inA.onfinish = cleanIn;
-            setTimeout(cleanIn, 360);
-          } else {
-            card.classList.remove('card-gesturing');
-            busy = false;
-          }
-        };
-        if (card.animate) {
-          card.style.transform = currentTf;
-          var outA = card.animate(outFrames, { duration: 200, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-          outA.onfinish = function () { try { outA.cancel(); } catch (e) {} finishSwap(); };
-          setTimeout(finishSwap, 260);
-        } else {
-          finishSwap();
-        }
-      }
-
-      if (stampTxt) {
-        badge.textContent = stampTxt;
-        badge.className = 'card-swipe-badge show ready ' + stampCls;
-        badge.style.transition = 'none';
-        badge.style.transform = 'translate(-50%,-50%) rotate(0deg) scale(1.32)';
-        void badge.offsetWidth;
-        badge.style.transition = 'transform .22s cubic-bezier(.2,1.4,.4,1)';
-        badge.style.transform = 'translate(-50%,-50%) rotate(0deg) scale(1.06)';
-        setTimeout(stepOut, 145);
-      } else {
-        stepOut();
-      }
-    }
-
-    function begin(x, y, touchMode, id) {
-      if (!canStart()) return false;
-      if (bounceTimer) { clearTimeout(bounceTimer); bounceTimer = null; }
-      seq++; // 取消任何残留回调
-      active = true; isTouch = touchMode; touchId = id;
-      sx = x; sy = y; dx = 0; dy = 0; axis = null;
-      hist = [{ x: x, y: y, t: performance.now() }];
-      return true;
-    }
-
-    function move(x, y, evt) {
-      if (!active) return;
-      dx = x - sx; dy = y - sy;
-      var adx = Math.abs(dx), ady = Math.abs(dy);
-      var now = performance.now();
-      hist.push({ x: x, y: y, t: now });
-      while (hist.length > 2 && now - hist[0].t > 140) hist.shift();
-
-      if (!axis) {
-        if (Math.max(adx, ady) < 9) return;
-        if (adx >= ady * 1.1) axis = 'h';
-        else if (ady >= adx * 1.1) axis = 'v';
-        else return;
-        card.classList.remove('pressing');
-        card.classList.add('card-gesturing');
-        cardSuppressUntil = Date.now() + 320;
-      }
-      if (evt && evt.cancelable) evt.preventDefault();
-      paintFollow();
-    }
-
-    function end(cancelled) {
-      if (!active) return;
-      active = false;
-      var curAxis = axis, curDx = dx, curDy = dy;
-      axis = null;
-      if (!curAxis) return;
-
-      cardSuppressUntil = Date.now() + 280;
-      var info = curAxis === 'h'
-        ? (curDx < 0 ? { key: 'left', action: 'doneNext', along: -curDx } : { key: 'right', action: 'favNext', along: curDx })
-        : (curDy < 0 ? { key: 'up', action: 'next', along: -curDy } : { key: 'down', action: 'prev', along: curDy });
-      var v = calcAlongV(info);
-      var commit = pastThreshold(info.along, v, cancelled);
-
-      // 若下滑上一题但已无更早记录，直接回弹并提示
-      if (commit && info.action === 'prev' && !findPrevItem()) {
-        commit = false;
-        toast('还没有更早抽过的题目啦');
-      }
-      if (commit && (info.action === 'doneNext' || info.action === 'favNext' || info.action === 'next')) {
-        // 预检题池非空（避免已掌握全部后划走变空白）
-        if (!poolCurrent(false).length) {
-          commit = false;
-          toast(state.onlyUn ? '该板块未掌握题已全部刷完啦' : '当前题池暂无可抽题目');
-        }
-      }
-
-      var tf = 'translate3d(' + curDx.toFixed(1) + 'px,' + curDy.toFixed(1) + 'px,0) rotate(' +
-        (curAxis === 'h' ? Math.max(-5, Math.min(5, curDx * 0.028)) : 0).toFixed(2) + 'deg)';
-      if (commit) {
-        executeFlight(info.action, tf);
-      } else {
-        card.classList.remove('card-gesturing');
-        card.style.transition = 'transform .34s cubic-bezier(.2,1.18,.36,1), opacity .2s ease';
-        card.style.transform = 'translate3d(0,0,0) rotate(0deg)';
-        badge.classList.remove('show', 'ready');
-        card.classList.remove('ready-fav', 'ready-done');
-        bounceTimer = setTimeout(function () {
-          card.style.transition = '';
-          card.style.transform = '';
-          bounceTimer = null;
-        }, 360);
-      }
-    }
-
-    // 触屏通道
-    card.addEventListener('touchstart', function (e) {
-      lastTouchTs = Date.now();
-      if (active && !isTouch) return;
-      if (!e.touches || e.touches.length !== 1) { active = false; return; }
-      var t = e.changedTouches[0];
-      begin(t.clientX, t.clientY, true, t.identifier);
-    }, { passive: true });
-    window.addEventListener('touchmove', function (e) {
-      if (!active || !isTouch) return;
-      for (var i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === touchId) {
-          lastTouchTs = Date.now();
-          move(e.changedTouches[i].clientX, e.changedTouches[i].clientY, e);
-          return;
-        }
-      }
-    }, { passive: false });
-    function touchFinish(e, cancelled) {
-      if (!active || !isTouch) return;
-      if (e.changedTouches) {
-        for (var i = 0; i < e.changedTouches.length; i++) {
-          if (e.changedTouches[i].identifier === touchId) {
-            if (!cancelled) { dx = e.changedTouches[i].clientX - sx; dy = e.changedTouches[i].clientY - sy; }
-            end(cancelled);
-            return;
-          }
-        }
-      }
-      end(true);
-    }
-    window.addEventListener('touchend', function (e) { touchFinish(e, false); }, { passive: true });
-    window.addEventListener('touchcancel', function (e) { touchFinish(e, true); }, { passive: true });
-
-    // 鼠标通道
-    card.addEventListener('mousedown', function (e) {
-      if (Date.now() - lastTouchTs < 700 || e.button !== 0) return;
-      if (begin(e.clientX, e.clientY, false, null)) e.preventDefault();
-    });
-    window.addEventListener('mousemove', function (e) {
-      if (!active || isTouch) return;
-      move(e.clientX, e.clientY, e);
-    });
-    window.addEventListener('mouseup', function (e) {
-      if (!active || isTouch) return;
-      dx = e.clientX - sx; dy = e.clientY - sy;
-      end(false);
-    });
-    window.addEventListener('blur', function () { if (active) end(true); });
-
-    card.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  }
-
   /* ---------- 页面导航 ---------- */
   function go(page) {
+    document.body.classList.toggle('on-explore', page === 'explore');
     $('page-explore').style.display = page === 'explore' ? 'block' : 'none';
     $('page-me').style.display = page === 'me' ? 'block' : 'none';
     var items = document.querySelectorAll('.bottom-nav .nav-item');
@@ -3351,8 +2970,23 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     updateStats();
     renderRecent();
 
+    document.body.classList.add('on-explore');
     $('draw-btn').onclick = doDraw;
     $('card-placeholder').onclick = doDraw;
+    $('float-draw-btn').onclick = function () {
+      if ($('page-explore').style.display === 'none') go('explore');
+      doDraw();
+      var cardEl = $('draw-card');
+      if (cardEl && cardEl.style.display !== 'none') {
+        var r = cardEl.getBoundingClientRect();
+        if (r.top < 36 || r.top > window.innerHeight * 0.62) {
+          try { cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        }
+      }
+    };
+    $('draw-card').addEventListener('animationend', function (e) {
+      if (e.animationName === 'flipNew' || e.animationName === 'flip') $('draw-card').classList.remove('refresh');
+    });
 
     $('fav-btn').onclick = function () {
       if (!currentItem) { doDraw(); return; }
@@ -3483,7 +3117,6 @@ window.EXAM_DATA = [{"id": "m1", "ch": "math", "seqNo": 1, "sub": "不定积分"
     });
 
     bindLongPress();
-    bindCardFourWay();
     bindSheetSwipe();
 
     // 首次进入直接抽一题，打开即刷
